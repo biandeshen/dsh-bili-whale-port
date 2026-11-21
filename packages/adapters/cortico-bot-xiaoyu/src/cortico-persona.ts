@@ -25,6 +25,7 @@ import { isAsleep } from '../../../capabilities/cap-state-rhythm/src/life-stages
 import { setOwnerName } from '../../../kernel/persona-core/src/naming.ts'
 import { LifeHeartbeat, quietLine } from '../../../capabilities/cap-state-rhythm/src/life-heartbeat.ts'
 import { XIAOYU_CONTEXT_DEFAULTS, type ContextStagePolicy } from './context-config.ts'
+import { effectiveBudget } from './context-budget.ts'
 import { DREAM_SESSION_ID, type DreamReflectionConfig } from '../../../capabilities/cap-state-rhythm/src/dream-reflection.ts'
 import { runDreamReflection } from './dream-reflection-runner.ts'
 
@@ -125,6 +126,8 @@ export class XiaoYuPersona implements CorticoPersonaShape {
   private readonly ownerNameFn?: () => string
   /** 已经就上下文压力提醒过主人；交接后清零 */
   private pressureWarned = false
+  /** 已经就"预算被物理窗口压低"记过一次日志；记的值变了才再记（避免每拍刷屏） */
+  private budgetClampNoted = 0
 
   constructor(opts: XiaoYuPersonaOptions) {
     this.hub = createXiaoyuBotHub({
@@ -665,17 +668,47 @@ export class XiaoYuPersona implements CorticoPersonaShape {
       const info = core.sessionInfo?.(MAIN_SESSION)
       const est = Number(info?.estTokens)
       if (!Number.isFinite(est)) return
-      const { maxTokens, softRatio } = this.contextPolicy()
-      const soft = maxTokens * softRatio
+      /**
+       * **预算要跟当前端点的物理窗口取小**（2026-11-21 主人点出"要允许不同供应商不同预算"）。
+       *
+       * 原来这里直接用 `contextPolicy().maxTokens`：那是部署级全局值（500000，给 mimo 1M 窗口设的）。
+       * 把手换成本地 160k 模型后它一字未改，软预警线 425000 永远够不到 ——
+       * 她不预警、不主动交接，一路顶到上游报错；而 LM Studio 超限回 500，
+       * 宿主连"超限"都判不出（任务 105），于是那一路连交接都不会触发。
+       *
+       * `info.hardTokens` 是宿主按**当前活跃端点**算出来的真实输入上限
+       * （窗口取小 − 输出上限，src/core/types.ts:507）。它已经按 provider 分开了，
+       * 所以不需要我们再存一份 per-provider 预算 —— 取小即可。
+       */
+      const policy = this.contextPolicy()
+      const budget = effectiveBudget({
+        configured: policy.maxTokens,
+        physical: info?.hardTokens ?? null,
+        softRatio: policy.softRatio,
+      })
+      if (budget.unusable) {
+        // 窗口比输出上限还小：这条通道根本跑不了。说清楚，别让她按 0 预算空转。
+        this.hostLog('warn', `当前端点没有可用输入预算（窗口≈输出上限），上下文无法裁量：${budget.configured} 配置 / 物理上限 0`)
+        return
+      }
+      // 预算被压过一次：留一句日志，换 provider 后"她怎么忽然爱交接了"能查到出处。
+      if (budget.clamped && !this.budgetClampNoted) {
+        this.budgetClampNoted = budget.effective
+        this.hostLog('warn', `阶段预算被物理窗口压低：配置 ${budget.configured} → 生效 ${budget.effective}（软阈值 ${budget.soft}）`)
+      }
+      const soft = budget.soft
       if (est <= soft) {
         this.pressureWarned = false
+        this.budgetClampNoted = 0
         return
       }
       if (!this.pressureWarned) {
         this.pressureWarned = true
         core.injectInternal?.(
           `【上下文压力】这一轮结束时约 ${Math.round(est)} token，超过软阈值 ${Math.round(soft)}`
-          + `（阶段预算 ${maxTokens} × ${softRatio}）。先自己把要紧的记下来——`
+          + `（阶段预算 ${Math.round(budget.effective)} × ${policy.softRatio}`
+          + (budget.clamped ? `；配置写的是 ${budget.configured}，但当前模型只装得下 ${budget.effective}` : '')
+          + `）。先自己把要紧的记下来——`
           + '下一轮还超就交接，把更早的对话换成一份笔记。',
         )
         return

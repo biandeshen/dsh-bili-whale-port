@@ -329,6 +329,34 @@ persona 想用的宿主能力，**先确认在 `host/cortico/src/core/types.ts` 
 
 **教训**：查类型定义，别只看调用点附近长得像的字段。
 
+### BUDGET-01 · 部署级预算必须跟当前端点的物理窗口取小 `critical`
+
+`context.maxTokens` 是**部署级全局值**（宿主配置只支持扁平标量，`coerceGroupValues` 拒绝嵌套 object）。它天然表达不了"mimo 500k、本地 150k"。
+
+**我踩的**：给它设了 500000 配 mimo（窗口 1M），然后把手换成本地 160k 模型。这个数**一个字没变** → 软预警线 425000 永远够不到 → 她不预警、不主动交接 → 一路顶到上游报错。而这条路在 LM Studio 上还是坏的：超限回 **500**（不是 400），宿主 `isContextOverflow` 只认 0/400/413，连"这是超限"都判不出（见 HOST-07）。
+
+**教训**：预算不是"存一个数"，是"按当前事实算出来的数"。用 `sessionInfo().hardTokens`（宿主已按活跃端点算好：窗口取小 − 输出上限）与配置值取 min。配置值不改写，换回大窗口端点立刻恢复。
+
+**别做的事**：不要为了这个去存"per-provider 预算"——真值已经在 `providers/*/config.json` 的 `spec.contextWindow` 里，再存一份必然漂移。
+
+证据：[`context-budget.ts`](../packages/adapters/cortico-bot-xiaoyu/src/context-budget.ts)、[`context-budget-behavior.test.mjs`](../tests/context-budget-behavior.test.mjs)
+
+---
+
+### HOST-07 · 宿主上下文超限只认 400/413，LM Studio 回 500 `important`
+
+`isContextOverflow`（`host/cortico/src/providers/transport/errors.ts:37`）只对 413 / 0 / 400 做判断。本地 LM Studio 的 `/v1/responses` 在超限时回 **500**，body 里明明写着 `exceeds the available context size`，却被当作可重试 5xx：重试两次、本轮失败、**不交接**。
+
+**为什么不改宿主**：`host/cortico` 是独立克隆、要能随时 `--pull`。改源码 = 脏工作树 = 拉不动上游。本地补丁记在 evidence 里。
+
+**当前的兜底**：BUDGET-01 把软阈值压到物理窗口以下，超限本来就该在交接之前被拦住。这条留着是因为"兜底不等于修好"——真超了（比如单条工具结果就超窗口）仍然判不出来。
+
+**要走的路**：向 upstream 提 issue，或在 `AttachmentFallback` 那层加一个"看 body 判超限"的包装。
+
+证据：任务 105；实测复现 `status 500` + body 含 `exceeds the available context size`
+
+---
+
 ---
 
 ## 待办：还没变成规矩的观察
