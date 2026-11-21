@@ -152,8 +152,7 @@ world/bot 包浏览器端注册表      packages/adapters/cortico-world-bilibili
     复现：`node scripts/verify-rollback-point.mjs --src=<源部署根>`（退出 0 才算全等）；`node scripts/check-cortico-paths.mjs`（退出 0）；`node --test tests/cortico-paths.test.mjs`（8 条，其中 4 条是故意违规必须判红）。
 13. **线上人格的对话全文不在每日备份里**（本轮只登记）：`scripts/ops-backup.mjs` 的目录源只有回滚点那条 `mybot/data/runs`，线上 `~/.xiaoyu-home/xiaoyu/data/runs` 不在清单里——备份天天绿，丢的却是**现在**这个人格的历史。改采集面属存储合同变化，先提案再动。
     复现：`grep -n "'runs'" scripts/ops-backup.mjs`（只有一条，指向回滚点）；`ls ~/.xiaoyu-home/xiaoyu/data/runs | wc -l`（线上真有多少 run）。
-14. **跨宿主只验证过 Cortico —— 本仓唯一的跨宿主验证登记处**（2026-11-13，主人拍板三连第二件配套）。
-    当前口径（降级版，逐字写在 `README.md` 顶部与 `VISION.md` 落点表后）：接口已做宿主无关设计，
+14. **跨宿主只验证过 Cortico —— 本仓唯一的跨宿主验证登记处**（2026-11-13，主人拍板三连第二件配套）。    当前口径（降级版，逐字写在 `README.md` 顶部与 `VISION.md` 落点表后）：接口已做宿主无关设计，
     **但只有一个真实宿主被验证过**；未通过最小宿主验证前不宣称「可安装到任意底座」。
     **已量到的**：整个 `packages/` 树 0 个 `cortico/*` 模块说明符（唯一命中是 `persona-core/src/capability.ts:6` 的注释）；
     `cortico-adapter/src` 两文件 517 行、0 条 import/require，`PanelCtx` 只注入 DOM 根 + `invoke`（`webui-helpers.ts:55-63`）。
@@ -178,3 +177,24 @@ world/bot 包浏览器端注册表      packages/adapters/cortico-world-bilibili
     复现（现在就能跑的只读测量）：`grep -rn -E "['\"]cortico/" packages/ --include=*.ts --include=*.mjs --include=*.js`（1 行注释）；
     `grep -rn "api.xiaomimimo.com" packages/`（tts.mjs:41）；`grep -rn '"engines"' --include=package.json . | grep -v node_modules | wc -l` → 0；
     `sed -n '19,33p' scripts/build-webui.mjs`。逐条读数见 [`host-claim-downgrade-2026-11-13.md`](../evidence/host-claim-downgrade-2026-11-13.md)。
+
+15. **三个包有工具、零面板、零测试（2026-11-21 用 explore-capability-space 做全量盘点时量出来的）**。
+    `cap-history`（5 工具 / 489 行）、`cap-console-image`（3 工具 / 198 行）、`cap-vision` 的 `see_video` 之外部分、
+    `cap-journal` 的写入侧——**主人没有任何界面能看到它们是否在工作**。
+    具体：`grep -rn "panels:" packages/capabilities/cap-history packages/capabilities/cap-console-image` → 0；
+    `ls tests | grep -iE "vision|history|console"` → 0。
+    这不是"功能做错了"，是**能跑但不可观测**：她调了 `history_page` 或 `console_see_image`，面板上什么都没有。
+    判据（要补时照这个验）：每个"有工具"的包至少有一处可读面（面板或 `day` 面板里的一行），
+    且有一条行为测试覆盖"调了之后留下了什么"。**没补之前不许在任何文档里说这些能力"可用"**——只说"已实现、未上控制面"。
+
+16. **成本面板要的是分块占比，不是又一个总数（B22-P2 的规格，2026-11-21 定）**。
+    现在 `costSummary`（`packages/capabilities/cap-state-rhythm/src/cost-today.ts:241`）给的是一行总数：
+    调用次数 / 付费 / 输入 token / 单次均 / 顶上限次数。**这不够**——[`TOKEN-ANATOMY-2026-11-06.md`](../attic/2026-11/TOKEN-ANATOMY-2026-11-06.md)
+    已经量出 62 万里 65.9% 是工具结果回灌、前三块全是"她读自己"。总数看不出这件事，分块才看得出。
+    复现（现在能看到的只有总数）：`grep -n "costSummary" packages/capabilities/cap-state-rhythm/src/cost-today.ts`。
+    规格（照 dsh-context 的拆法，但我们只做对自己有用的那几刀）：
+    - 维度：`工具结果回灌` / `既往 user 注入` / `function_call 参数` / `既往 assistant 输出` —— 与 `scripts/token-anatomy.mjs` 现有口径**必须一致**（不另立一套）。复现：`node scripts/token-anatomy.mjs --date=2026-11-06`。
+    - 视图切换：`比前步 / 比前轮 / 当前`（dsh-context 有前两档，我们至少要"比上一轮"）。复现：`grep -n "比前\|prevRound\|delta" packages/capabilities/cap-state-rhythm/src/webui/client.ts`（当前 0 命中）。
+    - 每个维度带**它与今天总花费的加权**，不是只给字符数——11-06 的教训：字符占比和成本占比差一倍以上，因为早写进去的内容被重送更多次。复现：`grep -n "costSummary" packages/capabilities/cap-state-rhythm/src/cost-today.ts`（当前只给一行汇总）。
+    **不引入 LiteLLM**：它是"前面挂一个代理网关再记"（要跑 proxy、要有 DB），而我们的账已经在宿主 `usage.jsonl` 里，
+    再挂一层代理等于为看账多一次转发风险。可借鉴的是它的**维度设计**（model / key / user / team + 自定义 tag），不是它的部署形态。

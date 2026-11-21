@@ -16,8 +16,23 @@
  * 判据：**同一段前缀**（默认 ~32k token）的预填充速度。掉到基线一成就判溢出。
  * 不用显存数字当判据——溢出时 nvidia-smi 看着也"快满了"，分不出来。
  *
+ * ## KV 精度改变上限（2026-11-21 实测，2080 Ti 11G / Qwen3.5-9B Q4_K_S）
+ *
+ * LM Studio 的 per-model 加载配置里有 `llm.load.llama.kCacheQuantizationType` /
+ * `vCacheQuantizationType`（q8_0）与 `llm.load.llama.flashAttention`。
+ * 打开后 KV 减半，同一块卡能塞下的上下文翻倍——而且**更快**：
+ *
+ * | 配置 | 256k 预填充 | 128k 预填充 | 生成 |
+ * |---|---|---|---|
+ * | f16 KV，无 FA | 902s（36 tok/s，溢出） | 17.8s（1800 tok/s） | 30–34 tok/s |
+ * | **q8 KV + FA** | **24.9s（1305 tok/s）** | **18.0s（1803 tok/s）** | **41.7 tok/s** |
+ *
+ * 所以"256k 跑不了"是 f16 KV 下的结论，不是这张卡的极限。**换 KV 精度先量再下结论。**
+ * 但 256k 下生成掉到 7.4 tok/s（每步反量化），128k 是甜点：上下文翻倍、生成还更快。
+ *
+ * 本脚本**不改** per-model 配置——那是人在 LM Studio 里的选择。要对比就自己改前端再跑。
+ *
  * 只读检查以外只做两件有副作用的操作：让 LM Studio 加载/卸载模型。
- * 不改任何配置文件；要落地成默认值由人决定。
  */
 import fs from 'node:fs'
 import os from 'node:os'
