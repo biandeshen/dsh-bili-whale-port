@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>她的提示词 · 角色本体完整重设计</title>
+<style>
+:root{--bg:#0e1015;--p:#151920;--p2:#1a1f28;--p3:#20262f;--ln:#252c38;--ln2:#303a4a;--tx:#e6e9ef;--mu:#8b95a5;--dm:#596373;--ac:#5b9cf6;--ac2:#2b4a7a;--ok:#4fb477;--wa:#e8a15c;--bd:#e05c5c;--co:#7bc4d8;--pu:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;font-size:14px}
+.app{display:flex;min-height:100vh}
+.side{width:290px;flex:0 0 290px;background:var(--p);border-right:1px solid var(--ln);display:flex;flex-direction:column;max-height:100vh}
+.side .hd{padding:13px 15px 10px;border-bottom:1px solid var(--ln)}
+.side .hd h1{font-size:15px;font-weight:700}
+.side .hd .s{font-size:11px;color:var(--dm);margin-top:2px}
+.tot{display:flex;gap:9px;margin-top:8px;font-size:10.5px;color:var(--mu);flex-wrap:wrap}
+.tot b{color:var(--co);font-family:Consolas,monospace}
+.tot .warn b{color:var(--wa)}
+.list{flex:1;overflow-y:auto;padding:7px}
+.grp{margin:9px 0 4px;padding:0 6px;font-size:10px;color:var(--dm);letter-spacing:.6px}
+.it{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-bottom:5px;cursor:pointer}
+.it:hover{border-color:var(--ln2)}
+.it.on{border-color:var(--ac);background:rgba(91,156,246,.08)}
+.it.off{opacity:.45}
+.it .r1{display:flex;align-items:center;gap:6px}
+.it .nm{font-weight:600;font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .tg{font-size:9.5px;padding:0 5px;border-radius:7px;background:var(--p3);color:var(--mu);font-family:Consolas,monospace;flex:0 0 auto}
+.it .tg.core{background:rgba(167,139,250,.15);color:var(--pu)}
+.it .tg.cond{background:rgba(232,161,92,.15);color:var(--wa)}
+.it .r2{font-size:10px;color:var(--dm);margin-top:2px;display:flex;gap:8px}
+.it .r2 b{color:var(--mu);font-weight:500}
+.it .bar{height:2px;background:var(--p3);border-radius:2px;margin-top:5px;overflow:hidden}
+.it .bar i{display:block;height:100%;background:var(--co)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;max-height:100vh}
+.tabs{display:flex;gap:1px;padding:0 16px;border-bottom:1px solid var(--ln);background:var(--p);flex-wrap:wrap}
+.tabs b{font-size:12px;color:var(--mu);padding:8px 11px;cursor:pointer;border-bottom:2px solid transparent;font-weight:400;white-space:nowrap}
+.tabs b.on{color:#cfe0ff;border-bottom-color:var(--ac);font-weight:600}
+.tabs b .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--bd);margin-left:4px;vertical-align:middle}
+.body{flex:1;overflow-y:auto;padding:14px 17px 40px}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:9px;padding:12px 14px;margin-bottom:11px}
+.card h3{font-size:12.5px;font-weight:650;margin-bottom:3px}
+.card .d{font-size:11px;color:var(--dm);margin-bottom:9px}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:11px;color:var(--dm);margin-bottom:3px;font-weight:600}
+.fld input,.fld textarea,.fld select{width:100%;background:#12161c;border:1px solid var(--ln2);border-radius:6px;color:var(--tx);padding:6px 8px;font-family:inherit;font-size:12px}
+.fld textarea{resize:vertical;min-height:100px;line-height:1.65}
+.hint{font-size:10.5px;color:var(--dm);margin-top:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:1000px){.side{display:none}.g2,.g3{grid-template-columns:1fr}}
+.chip{display:inline-block;font-size:10px;padding:1px 7px;border-radius:8px;background:var(--p3);color:var(--mu);cursor:pointer;user-select:none}
+.chip.ac{background:rgba(91,156,246,.18);color:var(--ac)}
+.chip.ok{background:rgba(79,180,119,.15);color:var(--ok)}
+.chip.wa{background:rgba(232,161,92,.15);color:var(--wa)}
+.chip.bd{background:rgba(224,92,92,.15);color:var(--bd)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}
+.btn{background:var(--p2);border:1px solid var(--ln2);color:var(--tx);font-size:11.5px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac2);border-color:var(--ac);color:#dbe7ff;font-weight:600}
+.btn.sm{font-size:10.5px;padding:2px 7px}
+.btn.dgr{border-color:rgba(224,92,92,.5);color:var(--bd)}
+.prev{background:#0b0e13;border:1px solid var(--ln);border-radius:8px;padding:11px 13px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:11px;line-height:1.8;white-space:pre-wrap;max-height:400px;overflow:auto;user-select:text}
+.prev .h{color:var(--pu);font-weight:700}
+.prev .cond{color:var(--wa)}
+.prev .world{color:var(--ok)}
+.prev .dim{color:var(--dm)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mu);margin:8px 0}
+.stats b{color:var(--tx);font-family:Consolas,monospace}
+.ex{border:1px solid var(--ln);border-radius:7px;padding:9px 11px;margin-bottom:7px;background:var(--p2)}
+.ex .who{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--dm);margin-bottom:4px}
+.ex .u{color:var(--co);font-family:Consolas,monospace;font-size:11px}
+.ex .a{color:var(--tx);font-size:12px;margin-top:4px;line-height:1.65;white-space:pre-wrap}
+.ex.off{opacity:.4}
+.note{background:rgba(91,156,246,.06);border:1px solid rgba(91,156,246,.2);border-radius:8px;padding:9px 12px;font-size:11px;color:#a9c2e8;margin-bottom:12px}
+.note b{color:#cfe0ff}
+code{background:#1d2532;padding:1px 4px;border-radius:3px;font-size:10.5px;color:#9fc0e8;font-family:Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:5px 7px;text-align:left;border-bottom:1px solid var(--ln)}
+th{color:var(--dm);font-size:10px;font-weight:600}
+.msgl{font-size:11.5px;color:var(--ok);min-height:16px;margin-top:5px;white-space:pre-wrap}
+.msgl.bad{color:var(--bd)}
+.issue{border-left:3px solid;border-radius:0 7px 7px 0;padding:8px 11px;margin-bottom:7px;background:var(--p2)}
+.issue.bad{border-color:var(--bd)}.issue.warn{border-color:var(--wa)}.issue.info{border-color:var(--ac)}
+.issue .t{font-size:12px;font-weight:600;margin-bottom:2px}
+.issue .m{font-size:11px;color:var(--mu)}
+.issue .f{font-size:10.5px;color:var(--co);margin-top:3px}
+.warnbox{background:rgba(232,161,92,.08);border:1px solid rgba(232,161,92,.25);border-radius:7px;padding:8px 11px;font-size:11px;color:#e8c49a;margin-bottom:11px}
+.warnbox b{color:var(--wa)}
+.diffbox{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:900px){.diffbox{grid-template-columns:1fr}}
+.diffbox h4{font-size:11px;color:var(--dm);margin-bottom:5px;font-weight:600}
+.budget{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:8px 0;background:var(--p3)}
+.budget i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--dm);margin-top:5px}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="hd">
+    <h1>她的提示词</h1>
+    <div class="s">角色本体 · 分层 · 按需注入</div>
+    <div class="tot" id="tot"></div>
+  </div>
+  <div class="list" id="list"></div>
+</aside>
+<main class="main">
+  <div class="tabs" id="tabs">
+    <b class="on" data-t="edit">编辑条目</b>
+    <b data-t="preview">完整提示词</b>
+    <b data-t="examples">语气示例</b>
+    <b data-t="greeting">开场白</b>
+    <b data-t="world">世界信息</b>
+    <b data-t="nudge">后置叮嘱</b>
+    <b data-t="budget">预算分配</b>
+    <b data-t="check">体检<span class="dot" id="checkDot" style="display:none"></span></b>
+    <b data-t="preset">预设</b>
+    <b data-t="compare">改前 vs 改后</b>
+    <b data-t="research">依据</b>
+  </div>
+  <div class="body">
+
+    <section class="pane on" id="p-edit">
+      <div class="note"><b>现在她的系统前缀只有两块</b>：宪法（425 token）+ 作业单（1,514 token），全写死在文件里、每轮全量送。<b>没有</b>示例对话、没有备用开场白、没有后置叮嘱、没有"不该说什么"。</div>
+      <div class="card">
+        <div class="g2">
+          <div class="fld"><label>条目名</label><input id="fName"><div class="hint">只给你看，不进提示词</div></div>
+          <div class="fld"><label>层级</label><select id="fLayer">
+            <option value="identity">身份（她是谁）</option>
+            <option value="behavior">行为（这一轮怎么做）</option>
+            <option value="voice">语气（她怎么说话）</option>
+            <option value="scene">场景（在什么处境）</option>
+            <option value="constraint">约束（不该做什么）</option>
+            <option value="nudge">叮嘱（后置提醒）</option>
+          </select></div>
+        </div>
+        <div class="fld"><label>内容</label><textarea id="fText"></textarea><div class="hint" id="fTextHint"></div></div>
+      </div>
+      <div class="card">
+        <h3>什么时候送</h3>
+        <div class="d">SillyTavern 用 6 种 Trigger；Character.AI 用「常驻 / 高级定义」两级。我们按真实需要分三档。</div>
+        <div class="chips" id="fWhen">
+          <span class="chip" data-w="always">每次都在</span>
+          <span class="chip" data-w="chat">只有对话时</span>
+          <span class="chip" data-w="heartbeat">只有她自己醒来时</span>
+          <span class="chip" data-w="onDemand">有空间才送</span>
+        </div>
+        <div class="hint">可多选。一个都不选 = 每次都在。</div>
+      </div>
+      <div class="card">
+        <h3>放在哪</h3>
+        <div class="g3">
+          <div class="fld"><label>位置</label><select id="fPos">
+            <option value="head">最前面</option>
+            <option value="afterIdentity">身份之后</option>
+            <option value="tail">最后（后置叮嘱）</option>
+          </select></div>
+          <div class="fld"><label>深度（In-Chat）</label><input id="fDepth" type="number" value="0" disabled><div class="hint">0 = 最后一条之后</div></div>
+          <div class="fld"><label>频率</label><input id="fFreq" type="number" value="1" disabled><div class="hint">1=每次，4=每 4 次</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>这一条占多少</h3>
+        <div class="stats"><span>字符 <b id="stChars">0</b></span><span>token <b id="stTok">0</b></span><span>占窗口 <b id="stPct">0%</b></span></div>
+        <div class="hint">CJK 按 1 token、其余 4 字符 1 token（与后端 <code>estimateTokens</code> 同口径）。</div>
+      </div>
+      <div class="chips" style="margin-bottom:8px">
+        <button class="btn pri" id="btnSave">保存</button>
+        <button class="btn" id="btnRevert">撤销</button>
+        <button class="btn" id="btnToggle">开 / 关</button>
+        <button class="btn dgr" id="btnDel">删除</button>
+        <button class="btn" id="btnNew">＋ 新建条目</button>
+      </div>
+      <div class="msgl" id="msg"></div>
+    </section>
+
+    <section class="pane" id="p-preview">
+      <div class="note"><b>这就是最终拼出来的系统前缀</b>。<span style="color:var(--wa)">橙色</span> = 条件条目；<span style="color:var(--ok)">绿色</span> = 世界信息命中；不送的条目只在末尾列一行。</div>
+      <div class="card">
+        <div class="chips" style="margin-bottom:8px">
+          <span class="chip ac" id="modeChat">对话时</span>
+          <span class="chip" id="modeHeart">她自己醒来</span>
+        </div>
+        <div class="fld"><label>模拟触发文本（世界信息按它匹配）</label><input id="pvTrigger" placeholder="例如：外面下雨了，你在听歌吗"><div class="hint">留空 = 不命中任何世界信息</div></div>
+        <div class="stats">
+          <span>启用 <b id="pvOn">0</b> 段</span>
+          <span>token <b id="pvTok">0</b></span>
+          <span>占窗口 <b id="pvPct">0%</b></span>
+          <span>世界信息命中 <b id="pvWorld">0</b></span>
+        </div>
+        <div class="prev" id="pvBox"></div>
+        <div class="chips" style="margin-top:9px">
+          <button class="btn" id="pvCopy">📋 复制</button>
+          <button class="btn" id="pvDiff">和当前线上比</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-examples">
+      <div class="note"><b>这是最大的缺口。</b>SillyTavern 用 <code>&lt;START&gt;</code> 分块、<code>{{user}}:</code> / <code>{{char}}:</code> 标角色，<b>有空间才送</b>。我们现在完全没有——她"该怎么说话"只能靠宪法描述，没有样本。</div>
+      <div class="card">
+        <div class="d" id="exHint"></div>
+        <div id="exList"></div>
+        <div class="chips" style="margin-top:7px"><button class="btn sm" id="exAdd">＋ 再加一段</button></div>
+        <div class="hint" style="margin-top:8px">第 3 条是关键：<b>展示"她不会抱怨"</b>，比在宪法里写"不要抱怨"有用得多。SillyTavern 文档原话：<i>"Showing what you want is often easier than trying to explain it."</i></div>
+      </div>
+      <div class="card">
+        <h3>拼出来长这样（会进提示词）</h3>
+        <div class="prev" id="exPreview" style="max-height:200px"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-greeting">
+      <div class="note">Character.AI 的 Greeting 有字数上限；SillyTavern 叫 Alternate Greetings，开新对话时随机选一条当第一句。<b>开场白只送一次</b>，不占常驻预算。</div>
+      <div class="card">
+        <div id="gList"></div>
+        <div class="chips" style="margin-top:7px"><button class="btn sm" id="gAdd">＋ 再加一条</button></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-world">
+      <div class="note"><b>SillyTavern 的 World Info</b>：把设定拆成条目，只有关键词命中的才注入。好处是省 token、能装下远超窗口的设定量。这里做的是简化版——只做"键命中就注入"，没做正则/概率/冷却。</div>
+      <div class="card">
+        <div class="fld"><label>试一句（看命中哪些）</label><input id="wTest" placeholder="外面下雨了，你在听歌吗"><div class="hint" id="wTestHint">输入后立刻看下面哪些条目变绿</div></div>
+        <div id="wList"></div>
+        <div class="chips" style="margin-top:7px"><button class="btn sm" id="wAdd">＋ 新建世界信息</button></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-nudge">
+      <div class="note"><b>SillyTavern 叫 Author's Note / Post-History Instructions</b>：插在对话靠后，<b>优先级高于开头的主提示</b>——越靠近最后，影响越大。我们现在所有指令都在前面，没有"最后一句叮嘱"的位置。</div>
+      <div class="card">
+        <h3>后置叮嘱</h3>
+        <div class="g2">
+          <div class="fld"><label>内容</label><textarea id="nudgeText" rows="3"></textarea><div class="hint" id="nudgeTok"></div></div>
+          <div>
+            <div class="fld"><label>位置</label><select id="nudgePos"><option value="tail">最后（推荐）</option><option value="afterIdentity">身份之后</option></select></div>
+            <div class="fld"><label>频率</label><input id="nudgeFreq" type="number" value="1"><div class="hint">1=每次，4=每 4 次</div></div>
+          </div>
+        </div>
+        <div class="chips"><button class="btn pri" id="nudgeSave">保存</button></div>
+        <div class="msgl" id="nudgeMsg"></div>
+      </div>
+      <div class="card">
+        <h3>为什么后置比前置有效</h3>
+        <div class="d" style="margin:0">SillyTavern 文档原话：<i>"The AI usually gives them a higher priority than the main prompt, and they can override the main prompt's instructions."</i><br><br>
+        原因：模型对<b>最近的内容</b>权重更高。我们把所有规则写在 5,000 字的最前面，中间隔着几十轮对话，到生成时早就"淡了"。一条 20 字的叮嘱放在最后，比在前面写 200 字更管用。</div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-budget">
+      <div class="note">只看总数不够——要知道<b>哪一层吃掉了窗口</b>。这是按层统计，不是按条目。</div>
+      <div class="card">
+        <h3>按层分配</h3>
+        <div class="budget" id="budgetBar"></div>
+        <div class="legend" id="budgetLegend"></div>
+        <table style="margin-top:11px">
+          <thead><tr><th>层</th><th>token</th><th>占比</th><th>什么时候送</th></tr></thead>
+          <tbody id="budgetBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>和 32k 小窗口比</h3>
+        <div class="d" id="budget32k"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-check">
+      <div class="note">体检找的是<b>互相打架</b>的条目，不是"写得不好"。每条都指向具体位置和改法。</div>
+      <div id="issueList"></div>
+      <div class="chips" style="margin-top:9px"><button class="btn pri" id="runCheck">重新体检</button></div>
+    </section>
+
+    <section class="pane" id="p-preset">
+      <div class="note">存一整套（条目 + 示例 + 开场白 + 世界信息）。SillyTavern 还有"预设名和角色名相同时自动选中"——我们只做手动。</div>
+      <div class="card">
+        <div class="fld"><label>预设名</label><input id="presetName" placeholder="例如「雨夜深蓝」"></div>
+        <div class="chips">
+          <button class="btn pri" id="presetSave">💾 保存当前</button>
+          <button class="btn" id="presetExport">⬇ 导出 JSON</button>
+          <button class="btn" id="presetImport">⬆ 导入</button>
+        </div>
+        <div class="msgl" id="presetMsg"></div>
+      </div>
+      <div class="card">
+        <h3>已保存</h3>
+        <div id="presetList"></div>
+      </div>
+      <div class="card">
+        <h3>导入 / 导出</h3>
+        <div class="fld"><textarea id="presetIO" rows="6" placeholder="导出的 JSON 在这里；要导入就粘贴进来点「导入」"></textarea></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-compare">
+      <div class="note">左边是<b>现在线上真实拼出来的</b>（宪法 + 作业单 + 能力包前缀），右边是<b>重设计后</b>。两边 token 都是实测。</div>
+      <div class="diffbox">
+        <div><h4>现在（1,939 token 常驻）</h4><div class="prev" id="cmpOld" style="max-height:340px"></div></div>
+        <div><h4>重设计后（<span id="cmpNewTok">0</span> token）</h4><div class="prev" id="cmpNew" style="max-height:340px"></div></div>
+      </div>
+      <div class="card" style="margin-top:11px">
+        <h3>省下的不是 token，是"她为什么说话不像她"</h3>
+        <div class="d" style="margin:0">
+        <b>常驻从 1,939 降到 <span id="cmpSave">0</span></b>（<span id="cmpPct">0</span>），因为作业单改成"只有她醒来时送"。<br>
+        对话时省下的全部让给对话历史——<b>对 32k 窗口的模型是 5.9% → 省下来就是多两轮对话</b>。<br><br>
+        更重要的是：<b>示例对话换来的"像她"，比在宪法里写 1,000 字描述更值</b>。这是 SillyTavern 文档反复强调的一条。</div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-research">
+      <div class="note">每条都能追到一手文档。<b>OBSERVED</b> = 读到的原文；<b>PROPOSED</b> = 我的设计判断，未经你拍板。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th style="width:14%">能力</th><th style="width:32%">成熟做法（一手）</th><th style="width:18%">我们</th><th style="width:13%">决定</th><th style="width:23%">依据</th></tr></thead>
+          <tbody>
+            <tr><td>示例对话</td><td>SillyTavern：<code>&lt;START&gt;</code> 分块，有空间才送，逐块挤出</td><td><b>无</b></td><td>采纳</td><td>OBSERVED</td></tr>
+            <tr><td>备用开场白</td><td>SillyTavern Alternate Greetings 多条；Character.AI Greeting 有字数上限</td><td><b>无</b></td><td>采纳</td><td>OBSERVED</td></tr>
+            <tr><td>后置叮嘱</td><td>SillyTavern Author's Note：位置/深度/频率三项可调，优先级高于主提示</td><td><b>无</b></td><td>采纳</td><td>OBSERVED</td></tr>
+            <tr><td>语气禁忌</td><td>Character.AI Advanced Creation：Negative Guidance</td><td>只有安全红线</td><td>采纳（新增语气层）</td><td>OBSERVED（字段）/ PROPOSED（内容）</td></tr>
+            <tr><td>世界信息</td><td>SillyTavern World Info：主键/副键/正则、插入位置、深度、概率、粘性、冷却</td><td><b>无</b></td><td><b>简化采纳</b>：只做键命中，不做正则/概率</td><td>OBSERVED（字段）/ PROPOSED（简化）</td></tr>
+            <tr><td>场景</td><td>SillyTavern Scenario 字段，永久送</td><td><b>无</b></td><td>采纳</td><td>OBSERVED</td></tr>
+            <tr><td>分层</td><td>SillyTavern 永久/非永久分开；高级定义默认收起</td><td>全平铺</td><td>采纳</td><td>OBSERVED</td></tr>
+            <tr><td>token 计数</td><td>SillyTavern 字段级计数，超半窗口变红</td><td><b>无</b></td><td>采纳</td><td>OBSERVED</td></tr>
+            <tr><td>条件触发</td><td>SillyTavern 6 种 Trigger</td><td>无</td><td><b>改造</b>：换成"对话 / 醒来 / 有空间"</td><td>PROPOSED</td></tr>
+            <tr><td>预设</td><td>SillyTavern 存/读/导入导出 + 同名自动选</td><td><b>无</b></td><td>采纳（不做自动选）</td><td>OBSERVED</td></tr>
+            <tr><td>Talkativeness</td><td>0-100% 控制群聊发言概率</td><td>有心跳但不可调</td><td><b>暂不做</b>：已有心跳间隔旋钮</td><td>PROPOSED</td></tr>
+            <tr><td>格式化模板</td><td>SillyTavern <code>{0}</code>/<code>{{scenario}}</code> 包住注入内容</td><td>无</td><td><b>拒绝</b>：我们没有注入通道，为借而借没收益</td><td>PROPOSED</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>没拿到的一手证据（诚实标注）</h3>
+        <div class="d" style="margin:0">
+        · <b>Character.AI 官方帮助页 403</b>，字段细节来自此前读到的 <code>llms.txt</code> 索引，未能逐字段复核。<br>
+        · <b>星野 / 筑梦岛</b>等国内产品只有产品级信息，没有可靠的一手 UI 细节——<b>不编</b>。<br><br>
+        这两条标 <b>UNKNOWN</b>，不作为设计依据。</div>
+      </div>
+    </section>
+
+  </div>
+</main>
+</div>
+<script src="persona-data.js"></script>
+<script src="persona-prompt.js"></script>
+</body>
+</html>

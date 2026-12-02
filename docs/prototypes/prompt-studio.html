@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生图提示词 · 产品级重设计原型</title>
+<style>
+:root{--bg:#0e1015;--p:#151920;--p2:#1a1f28;--p3:#20262f;--ln:#252c38;--ln2:#303a4a;--tx:#e6e9ef;--mu:#8b95a5;--dm:#596373;--ac:#5b9cf6;--ac2:#2b4a7a;--ok:#4fb477;--wa:#e8a15c;--bd:#e05c5c;--co:#7bc4d8;--pu:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;font-size:14px}
+.app{display:flex;min-height:100vh}
+/* 左：条目库 */
+.side{width:330px;flex:0 0 330px;background:var(--p);border-right:1px solid var(--ln);display:flex;flex-direction:column;max-height:100vh}
+.side .hd{padding:14px 16px 10px;border-bottom:1px solid var(--ln)}
+.side .hd h1{font-size:15px;font-weight:700}
+.side .hd .s{font-size:11.5px;color:var(--dm);margin-top:2px}
+.tools{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{background:var(--p2);border:1px solid var(--ln2);color:var(--tx);font-size:12px;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac2);border-color:var(--ac);color:#dbe7ff;font-weight:600}
+.btn.sm{font-size:11px;padding:3px 8px}
+.btn.gh{border-color:transparent;background:transparent;color:var(--mu)}
+.btn.gh:hover{background:var(--p2);color:var(--tx)}
+.list{flex:1;overflow-y:auto;padding:8px}
+.item{background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:9px 11px;margin-bottom:6px;cursor:pointer;position:relative}
+.item:hover{border-color:var(--ln2)}
+.item.on{border-color:var(--ac);background:rgba(91,156,246,.08)}
+.item.off{opacity:.5}
+.item.drag{opacity:.35}
+.item.over{border-top:2px solid var(--ac)}
+.it{display:flex;align-items:center;gap:7px}
+.it .grip{color:var(--dm);cursor:grab;font-size:13px;letter-spacing:-2px}
+.it .nm{font-weight:600;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .badge{font-size:10px;padding:0 6px;border-radius:8px;background:var(--p3);color:var(--mu);font-family:Consolas,monospace;flex:0 0 auto}
+.it .badge.sys{background:rgba(167,139,250,.15);color:var(--pu)}
+.it .badge.usr{background:rgba(123,196,216,.15);color:var(--co)}
+.it .badge.ast{background:rgba(79,180,119,.15);color:var(--ok)}
+.it .badge.d0{background:rgba(232,161,92,.15);color:var(--wa)}
+.im{padding:7px 11px 14px 17px;font-size:11.5px;color:var(--dm)}
+.im .meta{display:flex;gap:9px;flex-wrap:wrap}
+.im .meta b{color:var(--mu);font-weight:500}
+.im .pin{color:var(--wa);font-size:10.5px}
+/* 右：编辑区 */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;max-height:100vh}
+.tabs{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid var(--ln);background:var(--p)}
+.tabs b{font-size:12.5px;color:var(--mu);padding:9px 13px;cursor:pointer;border-bottom:2px solid transparent;font-weight:400}
+.tabs b.on{color:#cfe0ff;border-bottom-color:var(--ac);font-weight:600}
+.body{flex:1;overflow-y:auto;padding:16px 18px 40px}
+.pane{display:none}.pane.on{display:block}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:11.5px;color:var(--dm);margin-bottom:4px;font-weight:600}
+.fld input,.fld textarea,.fld select{width:100%;background:#12161c;border:1px solid var(--ln2);border-radius:7px;color:var(--tx);padding:7px 9px;font-family:inherit;font-size:12.5px}
+.fld textarea{resize:vertical;min-height:150px;line-height:1.7;font-family:Consolas,"Microsoft YaHei",monospace}
+.fld select{cursor:pointer}
+.hint{font-size:11px;color:var(--dm);margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:980px){.side{display:none}.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:13px 15px;margin-bottom:12px}
+.card h3{font-size:13px;font-weight:650;margin-bottom:3px}
+.card .d{font-size:11.5px;color:var(--dm);margin-bottom:10px}
+.chip{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:9px;background:var(--p3);color:var(--mu)}
+.chip.ok{background:rgba(79,180,119,.15);color:var(--ok)}
+.chip.wa{background:rgba(232,161,92,.15);color:var(--wa)}
+.chip.bd{background:rgba(224,92,92,.15);color:var(--bd)}
+.chip.ac{background:rgba(91,156,246,.15);color:var(--ac)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+/* 预览 */
+.prev{background:#0b0e13;border:1px solid var(--ln);border-radius:9px;padding:12px 14px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px;line-height:1.85;white-space:pre-wrap;max-height:340px;overflow:auto;user-select:text}
+.prev .seg-hi{background:rgba(91,156,246,.2);border-radius:3px;padding:1px 2px;box-shadow:0 0 0 1px rgba(91,156,246,.35)}
+.prev .seg-dim{opacity:.42}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin:10px 0}
+.stats b{color:var(--tx);font-family:Consolas,monospace}
+/* 变体/通配符 */
+.tpl-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.varrow{display:flex;gap:8px;align-items:center;margin-bottom:6px;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:7px 10px}
+.varrow .vn{font-family:Consolas,monospace;font-size:11.5px;color:var(--co);flex:0 0 auto}
+.varrow .vv{flex:1;font-size:11.5px;color:var(--mu);font-family:Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wc{display:inline-block;font-family:Consolas,monospace;font-size:11px;background:rgba(167,139,250,.12);color:var(--pu);padding:1px 7px;border-radius:7px;margin:2px 3px 2px 0;cursor:pointer}
+.wc:hover{background:rgba(167,139,250,.24)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--ln)}
+th{color:var(--dm);font-size:10.5px;font-weight:600}
+.mono{font-family:Consolas,monospace;font-size:11.5px}
+.note{background:rgba(91,156,246,.06);border:1px solid rgba(91,156,246,.2);border-radius:9px;padding:10px 13px;font-size:11.5px;color:#a9c2e8;margin-bottom:14px}
+.note b{color:#cfe0ff}
+code{background:#1d2532;padding:1px 4px;border-radius:3px;font-size:11px;color:#9fc0e8;font-family:Consolas,monospace}
+.msgl{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.msgl.bad{color:var(--bd)}
+.ov{display:flex;gap:6px;align-items:center;font-size:11.5px;padding:6px 9px;background:var(--p2);border-radius:7px;margin-bottom:5px}
+.ov .lv{font-size:10px;padding:0 6px;border-radius:7px;font-family:Consolas,monospace;flex:0 0 auto}
+.ov .lv.run{background:rgba(232,161,92,.2);color:var(--wa)}
+.ov .lv.dep{background:rgba(91,156,246,.2);color:var(--ac)}
+.ov .lv.base{background:var(--p3);color:var(--dm)}
+.ov .txt{flex:1;color:var(--mu)}
+.ov .txt b{color:var(--tx);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════ 左：条目库 ══════ -->
+<aside class="side">
+  <div class="hd">
+    <h1>生图提示词</h1>
+    <div class="s">条目库 · 拖动排序 · 勾掉即不送</div>
+    <div class="tools">
+      <button class="btn pri sm" id="btnNew">＋ 新建条目</button>
+      <button class="btn sm" id="btnPreset">预设 ▾</button>
+      <button class="btn sm" id="btnCheck">体检</button>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+</aside>
+
+<!-- ══════ 右：编辑区 ══════ -->
+<main class="main">
+  <div class="tabs" id="tabs">
+    <b class="on" data-t="edit">编辑</b>
+    <b data-t="preview">实时预览</b>
+    <b data-t="template">变体与通配符</b>
+    <b data-t="layers">三层覆盖</b>
+    <b data-t="research">对照与依据</b>
+  </div>
+  <div class="body">
+
+    <!-- 编辑 -->
+    <section class="pane on" id="p-edit">
+      <div class="note"><b>这一页对标 SillyTavern 的 Prompt Manager</b>：每个条目有名字 / 角色 / 触发条件 / 位置 / 深度 / 顺序。原来只有 5 个布尔开关，段落的文字是写死在代码里的——改一个字都要改代码。</div>
+      <div class="card">
+        <div class="g2">
+          <div class="fld"><label>条目名（不送进提示词，只给你看）</label><input id="fName"><div class="hint">改名字不影响出图</div></div>
+          <div class="fld"><label>角色</label><select id="fRole"><option value="system">System（系统）</option><option value="user">User（你）</option><option value="assistant">Assistant（她）</option></select><div class="hint">谁"说"这段话</div></div>
+        </div>
+        <div class="fld"><label>内容（送出去的就是这段字）</label>
+          <textarea id="fText"></textarea>
+          <div class="hint" id="fTextHint">支持 {{变量}}；支持 {变体}、__通配符__、{2::加权}</div></div>
+      </div>
+
+      <div class="card">
+        <h3>什么时候送这一条</h3>
+        <div class="d">SillyTavern 有 6 种触发；我们只有"生图"一种用途，所以只留真实存在的两档。</div>
+        <div class="chips" id="fTriggers">
+          <span class="chip" data-tg="always">每次生成</span>
+          <span class="chip" data-tg="img2img">仅参考图（img2img）</span>
+          <span class="chip" data-tg="portrait">仅立绘</span>
+          <span class="chip" data-tg="scene">仅场景图</span>
+        </div>
+        <div class="hint">全不选 = 每次都送（与 SillyTavern 同语义）。选了就只在那些用途里送。</div>
+      </div>
+
+      <div class="card">
+        <h3>放在哪</h3>
+        <div class="d">这一段最容易做错的是"顺序感"：风格头必须在最前，负面必须在最后。</div>
+        <div class="g3">
+          <div class="fld"><label>位置</label><select id="fPos"><option value="relative">Relative（按列表顺序）</option><option value="end">末尾（负面类）</option></select></div>
+          <div class="fld"><label>深度（仅 In-Chat 有意义）</label><input id="fDepth" type="number" value="0" disabled><div class="hint">生图没有对话历史，此格留空即可</div></div>
+          <div class="fld"><label>顺序权重</label><input id="fOrder" type="number" value="100"><div class="hint">越小越靠前</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>这一条占多少</h3>
+        <div class="stats">
+          <span>字符 <b id="stChars">0</b></span>
+          <span>token 估算 <b id="stTok">0</b></span>
+          <span>占当前窗口 <b id="stPct">0%</b></span>
+        </div>
+        <div class="hint">口径：CJK 字符按 1 token、其余按 4 字符 1 token（与后端 <code>estimateTokens</code> 一致，可复算）。</div>
+      </div>
+
+      <div class="tools">
+        <button class="btn pri" id="btnSave">保存到条目库</button>
+        <button class="btn" id="btnRevert">撤销改动</button>
+        <button class="btn" id="btnDup">复制一份</button>
+        <button class="btn" id="btnDel" style="border-color:rgba(224,92,92,.5);color:var(--bd)">删除</button>
+      </div>
+      <div class="msgl" id="msg"></div>
+    </section>
+
+    <!-- 预览 -->
+    <section class="pane" id="p-preview">
+      <div class="note"><b>预览的就是最终送出去的那段字</b>，不是另拼一份。开关任何一条，右边立刻重算——同一个 <code>composeFromSelection</code> 的返回值。</div>
+      <div class="card">
+        <div class="chips">
+          <span class="chip ok">当前启用 <b id="pvOn">0</b> 段</span>
+          <span class="chip">共 <b id="pvTotal">0</b> 段</span>
+          <span class="chip ac" id="pvTok">0 token</span>
+          <span class="chip" id="pvPct">占窗口 0%</span>
+        </div>
+        <div class="prev" id="pvBox"></div>
+        <div class="tools" style="margin-top:10px">
+          <button class="btn" id="pvCopy">📋 复制这段提示词</button>
+          <button class="btn" id="pvAll">全开</button>
+          <button class="btn" id="pvNone">全关（只留负面）</button>
+        </div>
+        <div class="hint">高亮 = 刚勾掉/勾上的段。本包不自己出图——8 张底图是现成素材，这段字是拿去外部出图工具用的。</div>
+      </div>
+    </section>
+
+    <!-- 模板 -->
+    <section class="pane" id="p-template">
+      <div class="note"><b>这一页对标 Dynamic Prompts</b>（ComfyUI/A1111 那套，448 star）：写一条模板跑出不同结果。他做到了 <code>{红|绿|蓝}</code> 变体、<code>__通配符__</code>、<code>{2::加权}</code>、组合遍历与 seed 复现。我们只做能真正改善出图的三样。</div>
+
+      <div class="card">
+        <h3>变体：一条顶多条</h3>
+        <div class="d">同一句话里换几个词，每次随机取一个。写 <code>{深蓝|浅蓝|墨蓝}</code> 就是三选一。</div>
+        <div class="fld"><label>模板</label>
+          <textarea id="tplIn" rows="4">深夜，海边小屋。她{戴着耳机|望着窗外的雨|低头写着什么}，{暖黄|微凉}的灯光落在肩上。</textarea></div>
+        <div class="tpl-toolbar">
+          <button class="btn pri" id="tplRoll">🎲 摇一次</button>
+          <button class="btn" id="tplRoll5">摇 5 次对比</button>
+          <span class="chip" id="tplCombo">组合总数：—</span>
+        </div>
+        <div class="prev" id="tplOut" style="max-height:220px">（点「摇一次」看结果）</div>
+      </div>
+
+      <div class="card">
+        <h3>通配符：词库复用</h3>
+        <div class="d">把常改的词抽成词库，模板里写 <code>__season__</code>。改词库，所有模板一起变。</div>
+        <div id="wcList"></div>
+        <button class="btn sm" id="wcAdd" style="margin-top:6px">＋ 新建词库</button>
+      </div>
+
+      <div class="card">
+        <h3>加权：控制出现概率</h3>
+        <div class="d"><code>{3::雨声|1::雨夜|1::细雨}</code> 里"雨声"出现概率 3/5，另两个各 1/5。<b>每个选项各自带权重</b>，没写权重的按 1 算。用来控制主元素稳定、附属元素丰富。</div>
+        <div class="prev" id="wgtDemo" style="max-height:120px">雨声（60%）| 雨夜（20%）| 细雨（20%）</div>
+      </div>
+    </section>
+
+    <!-- 三层覆盖 -->
+    <section class="pane" id="p-layers">
+      <div class="note"><b>同一套提示词可能有三处来源在抢</b>：这次生成的临时修改 &gt; 部署默认 &gt; 代码基线。像 Open WebUI 那样做三层，但顺序和覆盖规则要能一眼看清。</div>
+      <div class="card">
+        <div class="ov"><span class="lv run">运行时</span><span class="txt"><b>这次生成临时改的</b>：场景=雨夜B、关掉了「形态档」</span><span class="chip wa">优先</span></div>
+        <div class="ov"><span class="lv dep">部署</span><span class="txt"><b>部署默认</b>：五段全开、场景=深夜A</span><span class="chip">长期</span></div>
+        <div class="ov"><span class="lv base">基线</span><span class="txt"><b>代码包自带</b>：<code>DEFAULT_SELECTION</code>，只读</span><span class="chip">只读</span></div>
+        <div class="hint" style="margin-top:8px">生效值 = 从上往下第一个设了的。清掉运行时立刻回落到部署；清掉部署立刻回落到基线。</div>
+        <div class="tools" style="margin-top:10px">
+          <button class="btn">📌 把当前设成部署默认</button>
+          <button class="btn">🧹 清掉部署默认（回基线）</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>为什么不像 Open WebUI 那样"三层叠加"</h3>
+        <div class="d" style="margin:0">Open WebUI 是"模型级 + 账号级 + 会话级"逐层**追加**。我们的场景不同：这五段是**互斥的拼装位置**（风格头只有一个位置），叠三层会拼出两段风格头。所以用**覆盖**而不是**追加**。<br><br>这是设计选择，不是没做。</div>
+      </div>
+    </section>
+
+    <!-- 对照 -->
+    <section class="pane" id="p-research">
+      <div class="note">下面每一条都能追到一手文档，不是搜索结果摘要。</div>
+      <div class="card">
+        <table>
+          <thead><tr><th style="width:16%">能力</th><th style="width:34%">成熟做法（一手）</th><th style="width:22%">我们原来</th><th style="width:14%">决定</th><th style="width:14%">状态</th></tr></thead>
+          <tbody>
+            <tr><td>条目化</td><td>SillyTavern Prompt Manager：每条可增删改，拖动排序</td><td>段落文字写死在代码里</td><td>采纳</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>角色</td><td>每条可选 System / User / Assistant</td><td>无</td><td>采纳（生图只有正向/负面两义，简化）</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>触发条件</td><td>6 种：Normal/Continue/Impersonate/Swipe/Regenerate/Quiet</td><td>无</td><td><b>改造</b>：生图没有这些，换成 4 种用途</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>位置与深度</td><td>Relative（按列表）/ In-Chat + Depth（插进对话第 N 条）</td><td>顺序写死</td><td>采纳位置，深度改为可选（生图无对话史）</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>顺序权重</td><td>同 Role+Depth 的按 Order 排</td><td>无</td><td>采纳</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>锁定条目</td><td>"Pinned"= 默认条目，只能关不能删</td><td>无</td><td>采纳（形象正本必须锁）</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>预设</td><td>可存/读/导入导出，同名角色自动选中</td><td>已有</td><td>保留 + 加"按用途自动选"</td><td><span class="chip wa">部分</span></td></tr>
+            <tr><td>变体</td><td>Dynamic Prompts：<code>{红|绿|蓝}</code></td><td>无</td><td>采纳</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>通配符</td><td><code>__name__</code> 引外部词库文件，改文件即生效</td><td>无</td><td>采纳</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>加权</td><td><code>{2::a|b}</code></td><td>无</td><td>采纳</td><td><span class="chip ok">本原型</span></td></tr>
+            <tr><td>组合遍历</td><td>Combinatorial：用一个 index 走遍所有组合</td><td>无</td><td><b>延后</b>：生图一次一张，遍历价值低</td><td><span class="chip">延后</span></td></tr>
+            <tr><td>seed 复现</td><td>同模板+seed 必出同提示词</td><td>无</td><td><b>采纳但简化</b>：只做"锁定这次摇出的结果"</td><td><span class="chip wa">部分</span></td></tr>
+            <tr><td>格式化模板</td><td><code>{0}</code>/<code>{{scenario}}</code> 包住注入内容</td><td>无</td><td><b>拒绝</b>：我们没有注入通道，为借而借没有收益</td><td><span class="chip">不做</span></td></tr>
+            <tr><td>工具提示词</td><td>Group Nudge / Continue Nudge / Replace Empty 等 8 类</td><td>无</td><td><b>拒绝</b>：全是对话场景的，生图用不上</td><td><span class="chip">不做</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>来源</h3>
+        <div class="d" style="margin:0">
+          <b>OBSERVED</b>（读到一手文档）：<br>
+          · SillyTavern Prompt Manager — <code>docs.sillytavern.app/usage/prompts/prompt-manager/</code>：条目编辑接口（Name/Role/Triggers/Position/Depth/Order）、Pinned 不可删只能关、拖拽排序、In-Chat Depth 语义<br>
+          · SillyTavern Prompts 总览 — 同站 <code>/usage/prompts/</code>：Main Prompt / Post-History Instructions 的优先级关系（PHI 在用户消息之后，优先级高于主提示）<br>
+          · Dynamic Prompts for ComfyUI — <code>github.com/adieyal/comfyui-dynamicprompts</code>：变体 <code>{a|b}</code>、通配符 <code>__x__</code>、加权 <code>{2::a|b}</code>、组合遍历 + index、seed 复现、Magic Prompt<br><br>
+          <b>PROPOSED</b>（我的设计判断，未经主人拍板）：触发条件换成 4 种用途、深度置灰、拒绝格式化模板与工具提示词。
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+</div>
+<script src="prompt-studio.js"></script>
+</body>
+</html>
