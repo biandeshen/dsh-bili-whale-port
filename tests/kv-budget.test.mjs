@@ -40,6 +40,50 @@ test('q8 KV 是 f16 的一半', () => {
   assert.equal(kvBytesPerToken(meta, 1).bytesPerToken, 16384)
 })
 
+// ── 逐层 KV 头 + 滑动窗口（Gemma 4 型）────────────────────────────
+// 真实元数据（M:/.../gemma-4-12B-it-QAT-Q4_0.gguf）：
+//   48 层；head_count_kv = [8,8,8,8,8,1, 8,8,8,8,8,1, …]
+//   sliding_window_pattern = [T,T,T,T,T,F, T,T,T,T,T,F, …]
+// 即：滑动层（pattern=true）8 头、全局层（pattern=false）1 头，每 6 层一个全局层。
+// sliding_window=1024；滑动层 key/value 各 256，全局层各 512。
+
+test('逐层 KV 头：全局层与滑动层分开计，不再读成 NaN', () => {
+  const perLayer = Array.from({ length: 48 }, (_, i) => (i % 6 === 5 ? 1 : 8))
+  const pattern = Array.from({ length: 48 }, (_, i) => i % 6 !== 5) // true = 滑动窗口层
+  const kv = kvBytesPerToken({
+    blockCount: 48, headCountKvPerLayer: perLayer, slidingWindowPattern: pattern,
+    slidingWindow: 1024, keyLength: 512, valueLength: 512, swaKeyLength: 256, swaValueLength: 256,
+  })
+  assert.equal(kv.fullLayers, 8, '每 6 层一个全局层 → 48/6 = 8')
+  assert.equal(kv.windowLayers, 40)
+  // 全局层每 token：8 层 × 1 头 × (512+512) × 2 字节 = 16384
+  assert.equal(kv.bytesPerToken, 8 * 1 * 1024 * 2)
+  // 滑动层封顶：40 层 × 8 头 × (256+256) × 1024 位置 × 2 字节
+  assert.equal(kv.fixedElements, 40 * 8 * 512 * 1024)
+  assert.equal(kv.fixedBytes, 320 * 1024 ** 2, '实测封顶 320 MiB')
+  assert.equal(kv.hasSlidingWindow, true)
+})
+
+test('滑动窗口的固定开销从可用显存里扣掉', () => {
+  const base = { vramBytes: 11264 * 1024 ** 2, weightsBytes: 6.5 * 1024 ** 3, bytesPerToken: 16384 }
+  const without = maxContextFor(base).maxContext
+  const withFixed = maxContextFor({ ...base, fixedBytes: 320 * 1024 ** 2 }).maxContext
+  assert.ok(withFixed < without, '固定开销应压低上限')
+  // 扣 320 MiB、每 token 16 KiB → 少约 20,480 token
+  assert.ok(Math.abs((without - withFixed) - 20480) < 1024, `差值 ${without - withFixed}`)
+})
+
+test('逐层头数组但无 sliding_window_pattern：全部按全局层算', () => {
+  const kv = kvBytesPerToken({
+    blockCount: 4, headCountKvPerLayer: [8, 8, 8, 8],
+    keyLength: 128, valueLength: 128, slidingWindow: 4096,
+  })
+  assert.equal(kv.fullLayers, 4)
+  assert.equal(kv.windowLayers, 0)
+  assert.equal(kv.bytesPerToken, 8 * 256 * 4 * 2)
+})
+
+
 test('11G 卡 + 这个模型：上限落在 175k~185k（实测 160k 满速 / 192k 溢出）', () => {
   const kv = kvBytesPerToken({ blockCount: 32, fullAttentionInterval: 4, headCountKv: 4, keyLength: 256, valueLength: 256 })
   const r = maxContextFor({ vramBytes: 11264 * 1024 ** 2, weightsBytes: 4.98 * 1024 ** 3, bytesPerToken: kv.bytesPerToken })

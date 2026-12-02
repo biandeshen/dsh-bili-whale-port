@@ -29,9 +29,49 @@ export function kvBytesPerToken(meta, bytesPerElement = 2) {
   const interval = Number(meta?.fullAttentionInterval) || 0
   // 没有 full_attention_interval 的是纯注意力模型：每层都是全注意力
   const fullLayers = interval > 0 ? Math.ceil(blocks / interval) : blocks
-  const kvHeads = Number(meta?.headCountKv) || 0
   const keyLen = Number(meta?.keyLength) || 0
   const valueLen = Number(meta?.valueLength) || 0
+
+  // Gemma 4 这类：head_count_kv 是**逐层数组**（全局层 8 头、滑动窗口层 1 头），
+  // 且滑动窗口层每 token 只存最近 window 个位置，代价封顶、不随上下文线性增长。
+  // 把它当标量读会得到 NaN，把滑动窗口层按全上下文算会高估——两种都错。
+  if (Array.isArray(meta?.headCountKvPerLayer)) {
+    const perLayer = meta.headCountKvPerLayer
+    const pattern = Array.isArray(meta?.slidingWindowPattern) ? meta.slidingWindowPattern : null
+    const window = Number(meta?.slidingWindow) || 0
+    const swaKeyLen = Number(meta?.swaKeyLength) || keyLen
+    const swaValueLen = Number(meta?.swaValueLength) || valueLen
+    let linear = 0       // 每 token 增量（全注意力层）
+    let fixed = 0        // 固定开销（滑动窗口层，封顶 window）
+    let globalLayers = 0
+    let windowLayers = 0
+    for (let i = 0; i < Math.min(blocks || perLayer.length, perLayer.length); i++) {
+      const heads = Number(perLayer[i]) || 0
+      if (heads <= 0) continue
+      const isWindow = pattern ? pattern[i] === true : false
+      if (isWindow) {
+        windowLayers++
+        // 窗口层：最多 window 个位置的 KV，超出就滚掉
+        fixed += heads * (swaKeyLen + swaValueLen) * Math.min(window || 0, Infinity)
+      } else {
+        globalLayers++
+        linear += heads * (keyLen + valueLen)
+      }
+    }
+    // bytesPerToken 只表达**线性部分**（给 maxContextFor 用）；fixed 单独返回
+    return {
+      fullLayers: globalLayers,
+      windowLayers,
+      window,
+      elementsPerToken: linear,
+      bytesPerToken: linear * bytesPerElement,
+      fixedElements: fixed,
+      fixedBytes: fixed * bytesPerElement,
+      hasSlidingWindow: windowLayers > 0,
+    }
+  }
+
+  const kvHeads = Number(meta?.headCountKv) || 0
   const elementsPerToken = kvHeads * (keyLen + valueLen) * fullLayers
   return { fullLayers, elementsPerToken, bytesPerToken: elementsPerToken * bytesPerElement }
 }
@@ -53,16 +93,17 @@ export function kvBytesPerToken(meta, bytesPerElement = 2) {
  *   于是溢出到内存、速度掉 40 倍——这个边界与算式一致。
  * 早先按 1.2 GiB 预留会把 160k 误判成"装不下"，那是保守过头。
  */
-export function maxContextFor({ vramBytes, weightsBytes, bytesPerToken, reserveBytes = 400 * 1024 ** 2, alignTo = 1024 }) {
+export function maxContextFor({ vramBytes, weightsBytes, bytesPerToken, fixedBytes = 0, reserveBytes = 400 * 1024 ** 2, alignTo = 1024 }) {
   // 缺参数就报错，不返回 0：0 看起来像"这卡装不下任何上下文"，
   // 实际是调用方漏传——这类静默失败比抛错难查得多（本文件第一版就踩过）。
   if (!(bytesPerToken > 0)) throw new Error('maxContextFor 需要 bytesPerToken（先跑 kvBytesPerToken）')
   if (!(vramBytes > 0)) throw new Error('maxContextFor 需要 vramBytes')
   if (!(weightsBytes >= 0)) throw new Error('maxContextFor 需要 weightsBytes')
-  const usable = Math.max(0, vramBytes - weightsBytes - reserveBytes)
+  // fixedBytes：滑动窗口层的封顶开销，与上下文长度无关，先从可用显存里扣掉
+  const usable = Math.max(0, vramBytes - weightsBytes - reserveBytes - fixedBytes)
   const raw = Math.floor(usable / bytesPerToken)
   const maxContext = alignTo > 0 ? Math.floor(raw / alignTo) * alignTo : raw
-  return { maxContext, kvBudgetBytes: raw * bytesPerToken, usableBytes: usable }
+  return { maxContext, kvBudgetBytes: raw * bytesPerToken, usableBytes: usable, fixedBytes }
 }
 
 /**
@@ -150,6 +191,11 @@ export function readGgufFacts(buffer) {
     }
     const arch = typeof kv['general.architecture'] === 'string' ? kv['general.architecture'] : ''
     const get = (suffix) => kv[arch ? `${arch}.${suffix}` : suffix]
+    const headCountKvRaw = get('attention.head_count_kv')
+    // Gemma 4 等架构给的是逐层数组；标量架构给单个数字。两种都保留原貌。
+    const headCountKvPerLayer = Array.isArray(headCountKvRaw) ? headCountKvRaw.map(Number) : undefined
+    const headCountKv = Array.isArray(headCountKvRaw) ? undefined : Number(headCountKvRaw) || undefined
+    const swPatternRaw = get('attention.sliding_window_pattern')
     return {
       version,
       arch,
@@ -159,10 +205,15 @@ export function readGgufFacts(buffer) {
       blockCount: Number(get('block_count')) || undefined,
       embeddingLength: Number(get('embedding_length')) || undefined,
       headCount: Number(get('attention.head_count')) || undefined,
-      headCountKv: Number(get('attention.head_count_kv')) || undefined,
+      headCountKv,
+      headCountKvPerLayer,
       keyLength: Number(get('attention.key_length')) || undefined,
       valueLength: Number(get('attention.value_length')) || undefined,
       fullAttentionInterval: Number(get('full_attention_interval')) || undefined,
+      slidingWindow: Number(get('attention.sliding_window')) || undefined,
+      slidingWindowPattern: Array.isArray(swPatternRaw) ? swPatternRaw.map(Boolean) : undefined,
+      swaKeyLength: Number(get('attention.key_length_swa')) || undefined,
+      swaValueLength: Number(get('attention.value_length_swa')) || undefined,
     }
   } catch {
     return null
