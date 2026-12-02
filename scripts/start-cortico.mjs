@@ -2,7 +2,7 @@
  * 单实例启动器：node scripts/start-cortico.mjs
  * - pid 文件：~/.dsh/bili-whale/control/cortico.pid
  * - 已在跑 → 只调 /api/run/resume，不再开第二个
- * - 没在跑 → 起 OFM 代理（如需）+ Cortico（detached，日志落 control/cortico.log）+ 写 pid + 等健康 + resume
+ * - 没在跑 → 起 OFM 代理（如需）+ Cortico（detached，日志落 control/cortico-YYYY-MM-DD.log）+ 写 pid + 等健康 + resume
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -12,7 +12,7 @@ import { hostRoot } from './lib/host-root.mjs'
 const HOME = process.env.USERPROFILE || process.env.HOME || '.'
 const CONTROL = path.join(HOME, '.dsh', 'bili-whale', 'control')
 const PID_FILE = path.join(CONTROL, 'cortico.pid')
-const LOG_FILE = path.join(CONTROL, 'cortico.log')
+// 日志文件：下面 logFileFor() 按天给（cortico-YYYY-MM-DD.log），这里不再有一个固定的单文件名。
 // live 的代码树、部署树、bot 名是**三条成对**的线（2026-11-04 切换后校准）：
 //   代码 = Cortico-up（reanchor/replay 那条线，扩展 link-install 在这）
 //   部署 = ~/.xiaoyu-home（新家：她的 memory/session/config/workspace 都在这，deployment.json 里 bot=xiaoyu）
@@ -86,7 +86,21 @@ const BIND_HOST = process.env.CORTICO_BIND_HOST || '0.0.0.0'
 // 放在这里而不是模块顶层：--print-flags 这类只读查询不该因为没配宿主就跑不起来。
 let CORTICO
 try { CORTICO = hostRoot() } catch (e) { console.error('[start] ' + (e?.message ?? e)); process.exit(2) }
-const fd = fs.openSync(LOG_FILE, 'a')
+/**
+ * 日志按天分文件：`cortico-YYYY-MM-DD.log`。
+ *
+ * 主人 2026-11-23："日志也被覆盖。之前所有每一天行动根本就没被记录。"
+ * 以前所有会话都追加进同一个 `cortico.log`，单文件到几 MB 后只能靠人手动清，
+ * 而清掉的东西不会回来——11-07 到 11-21 那半个月的启动与交接全没了。
+ * 分天之后每天一个文件，谁都不会覆盖谁；保留由 `scripts/ops-log-gc.mjs` 管（默认 30 天）。
+ */
+function logFileFor(now = new Date()) {
+  const p = (n) => String(n).padStart(2, '0')
+  return path.join(CONTROL, `cortico-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.log`)
+}
+const TODAY_LOG = logFileFor()
+// 老的单文件在最后一次启动时保留原样（不删、不改），只是新会话不再往它里面写。
+const fd = fs.openSync(TODAY_LOG, 'a')
 const child = spawn(NODE, [...CA_FLAGS, path.join(CORTICO, 'bin', 'cortico.mjs'), BOT, '--port=7799', `--host=${BIND_HOST}`], {
   cwd: CORTICO, detached: true, stdio: ['ignore', fd, fd],
   // 传给子进程：扩展安装走 pnpm（另一个 node 进程），它也要读系统证书库
@@ -94,13 +108,13 @@ const child = spawn(NODE, [...CA_FLAGS, path.join(CORTICO, 'bin', 'cortico.mjs')
 })
 child.unref()
 fs.writeFileSync(PID_FILE, String(child.pid) + '\n')
-console.log('[start] Cortico 启动中（pid ' + child.pid + '），日志：' + LOG_FILE)
+console.log('[start] Cortico 启动中（pid ' + child.pid + '），日志：' + TODAY_LOG)
 
 for (let i = 0; i < 80; i++) {
   if (await health()) break
   await new Promise((r) => setTimeout(r, 500))
 }
-if (!(await health())) { console.error('[start] 40 秒内未就绪，请查看日志：' + LOG_FILE); process.exit(1) }
+if (!(await health())) { console.error('[start] 40 秒内未就绪，请查看日志：' + TODAY_LOG); process.exit(1) }
 await resume()
 // 就绪地址：绑 wildcard 时打内网 IP（本机开 127.0.0.1 一样通），让主人直接拷得用的那一个
 let lanUrl = ''
