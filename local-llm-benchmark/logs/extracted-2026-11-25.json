@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-11-24T17:43:18.136Z",
+  "logDir": "C:\\Users\\Administrator\\.lmstudio\\server-logs",
+  "since": "2026-11-25",
+  "logFiles": [
+    {
+      "file": "2026-11-25.1.log",
+      "date": "2026-11-25",
+      "size": 3632661
+    }
+  ],
+  "groups": [
+    {
+      "model": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+      "nCtx": 131072,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 2,
+      "evalRuns": 2,
+      "promptTokPerSec": {
+        "n": 2,
+        "min": 485.76,
+        "median": 805.16,
+        "max": 805.16
+      },
+      "evalTokPerSec": {
+        "n": 2,
+        "min": 33.05,
+        "median": 36.22,
+        "max": 36.22
+      },
+      "promptTokens": {
+        "n": 2,
+        "min": 523,
+        "median": 121579,
+        "max": 121579
+      },
+      "maxPromptTokens": 121579,
+      "maxPromptMs": 150999.18
+    },
+    {
+      "model": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+      "nCtx": 65536,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 9,
+      "evalRuns": 9,
+      "promptTokPerSec": {
+        "n": 9,
+        "min": 481.84,
+        "median": 739.7,
+        "max": 1559.58
+      },
+      "evalTokPerSec": {
+        "n": 8,
+        "min": 10.27,
+        "median": 19.08,
+        "max": 33.67
+      },
+      "promptTokens": {
+        "n": 9,
+        "min": 512,
+        "median": 516,
+        "max": 61058
+      },
+      "maxPromptTokens": 61058,
+      "maxPromptMs": 39293.34
+    },
+    {
+      "model": "encoder.gguf",
+      "nCtx": 65536,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 2,
+      "evalRuns": 2,
+      "promptTokPerSec": {
+        "n": 2,
+        "min": 814.33,
+        "median": 1594.32,
+        "max": 1594.32
+      },
+      "evalTokPerSec": {
+        "n": 2,
+        "min": 36.95,
+        "median": 42.5,
+        "max": 42.5
+      },
+      "promptTokens": {
+        "n": 2,
+        "min": 523,
+        "median": 60124,
+        "max": 60124
+      },
+      "maxPromptTokens": 60124,
+      "maxPromptMs": 37711.44
+    },
+    {
+      "model": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+      "nCtx": 8192,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 2,
+      "evalRuns": 2,
+      "promptTokPerSec": {
+        "n": 2,
+        "min": 1363.74,
+        "median": 1712.8,
+        "max": 1712.8
+      },
+      "evalTokPerSec": null,
+      "promptTokens": {
+        "n": 2,
+        "min": 2381,
+        "median": 2381,
+        "max": 2381
+      },
+      "maxPromptTokens": 2381,
+      "maxPromptMs": 1745.94
+    },
+    {
+      "model": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+      "nCtx": 32768,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 51,
+      "evalRuns": 51,
+      "promptTokPerSec": {
+        "n": 51,
+        "min": 52.17,
+        "median": 132.22,
+        "max": 1811.68
+      },
+      "evalTokPerSec": {
+        "n": 51,
+        "min": 23.03,
+        "median": 49.9,
+        "max": 62.05
+      },
+      "promptTokens": {
+        "n": 51,
+        "min": 16,
+        "median": 22,
+        "max": 1619
+      },
+      "maxPromptTokens": 1619,
+      "maxPromptMs": 893.65
+    },
+    {
+      "model": "encoder.gguf",
+      "nCtx": 32768,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 18,
+      "evalRuns": 18,
+      "promptTokPerSec": {
+        "n": 18,
+        "min": 119.46,
+        "median": 149.09,
+        "max": 1458.34
+      },
+      "evalTokPerSec": {
+        "n": 18,
+        "min": 53.02,
+        "median": 57.19,
+        "max": 61.34
+      },
+      "promptTokens": {
+        "n": 18,
+        "min": 20,
+        "median": 20,
+        "max": 476
+      },
+      "maxPromptTokens": 476,
+      "maxPromptMs": 326.4
+    },
+    {
+      "model": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+      "nCtx": 16384,
+      "dates": [
+        "2026-11-25"
+      ],
+      "promptRuns": 6,
+      "evalRuns": 6,
+      "promptTokPerSec": {
+        "n": 6,
+        "min": 14.59,
+        "median": 165.43,
+        "max": 588.6
+      },
+      "evalTokPerSec": {
+        "n": 6,
+        "min": 31.75,
+        "median": 58.87,
+        "max": 60.47
+      },
+      "promptTokens": {
+        "n": 6,
+        "min": 2,
+        "median": 20,
+        "max": 164
+      },
+      "maxPromptTokens": 164,
+      "maxPromptMs": 576.92
+    }
+  ],
+  "rawRecordCount": 6
+}

@@ -1,0 +1,118 @@
+{
+  "protocol": {
+    "version": 1,
+    "decision": "9B/64K 能否靠工具检索回答大仓全局问题，代价多少 token",
+    "arms": {
+      "A": "dump(60K前缀)",
+      "B": "retrieval(map+grep+read)",
+      "C": "oracle(单文件=理解上界)"
+    },
+    "model": "qwen/qwen3.5-9b",
+    "temperature": 0,
+    "reasoningEffort": "none",
+    "repoFiles": 490,
+    "repoMapTokens": 19048,
+    "questions": [
+      {
+        "id": "q1",
+        "q": "仓库里有一个常量叫 FALLBACK_MAX_TOKENS，它的值是多少？只回答数字，不要解释。",
+        "truth": "64000（源码写 64_000）"
+      },
+      {
+        "id": "q2",
+        "q": "函数 effectiveBudget 在整个仓库中被调用了几处（不含它自己的定义）？只回答数字。",
+        "truth": "2（cortico-persona.ts 两处）"
+      },
+      {
+        "id": "q3",
+        "q": "函数 coerceGroupValues 定义在哪个文件里？只回答文件名。",
+        "truth": "config-schema.ts"
+      }
+    ],
+    "frozenAt": "2026-11-24T19:22:51.552Z"
+  },
+  "repoMapTokens": 19048,
+  "armA": {
+    "coveredFiles": 13,
+    "totalFiles": 490,
+    "dumpTokens": 60000,
+    "results": [
+      {
+        "id": "q1",
+        "ok": true,
+        "answer": "64000",
+        "promptTokens": 40347
+      },
+      {
+        "id": "q2",
+        "ok": false,
+        "answer": "1",
+        "promptTokens": 40346
+      },
+      {
+        "id": "q3",
+        "ok": true,
+        "answer": "src/core/config-schema.ts",
+        "promptTokens": 40340
+      }
+    ]
+  },
+  "armB": {
+    "results": [
+      {
+        "id": "q1",
+        "ok": true,
+        "answer": "64000",
+        "calls": 2,
+        "promptTokens": 18233,
+        "finished": true
+      },
+      {
+        "id": "q2",
+        "ok": false,
+        "answer": "6",
+        "calls": 2,
+        "promptTokens": 18647,
+        "finished": true
+      },
+      {
+        "id": "q3",
+        "ok": false,
+        "answer": "",
+        "calls": 8,
+        "promptTokens": 76967,
+        "finished": false
+      }
+    ]
+  },
+  "armC": {
+    "results": [
+      {
+        "id": "q1",
+        "file": "packages/adapters/cortico-bot-xiaoyu/src/context-budget.ts",
+        "ok": true,
+        "answer": "64000",
+        "promptTokens": 1292
+      },
+      {
+        "id": "q2",
+        "file": "packages/adapters/cortico-bot-xiaoyu/src/cortico-persona.ts",
+        "ok": false,
+        "answer": "1",
+        "promptTokens": 11250
+      },
+      {
+        "id": "q3",
+        "file": "host/cortico/src/core/config-schema.ts",
+        "ok": false,
+        "answer": "./config.ts",
+        "promptTokens": 2355
+      }
+    ]
+  },
+  "summary": {
+    "A": 2,
+    "B": 1,
+    "C": 1
+  }
+}

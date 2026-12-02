@@ -1,0 +1,67 @@
+{
+  "label": "bonsai25",
+  "passed": 4,
+  "total": 4,
+  "results": [
+    {
+      "id": "zh",
+      "ok": true,
+      "content": "鲸鱼用肺呼吸。",
+      "reasoning": "用户要求用一句中文回答：“鲸鱼用什么呼吸？”需要简洁回答。鲸鱼是哺乳动物，用肺呼吸，通过鼻孔喷出水汽。一句中文即可。",
+      "sec": "1.7",
+      "usage": {
+        "completion_tokens": 46,
+        "prompt_tokens": 62,
+        "total_tokens": 108,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "id": "math",
+      "ok": true,
+      "content": "570",
+      "reasoning": "用户要求只回答数字。计算：38人每人交15元班费，一共38*15=570元。只回答数字：570。",
+      "sec": "1.5",
+      "usage": {
+        "completion_tokens": 46,
+        "prompt_tokens": 78,
+        "total_tokens": 124,
+        "prompt_tokens_details": {
+          "cached_tokens": 42
+        }
+      }
+    },
+    {
+      "id": "code",
+      "ok": true,
+      "content": "```js\nfunction maxOf(arr) {\n  return Math.max(...arr);\n}\n```",
+      "reasoning": "用户要求：写一个 JS 函数 maxOf(arr)，返回数组中最大值。只给代码，不要解释。\n需要输出仅代码。考虑空数组？可以返回 undefined 或用 Math.max(...arr)。简单：function maxOf(arr) { return Math.max(...arr); } 或者手动遍历避免展开限制。用户只要求函数。给出简洁代码块即可，不要解释。",
+      "sec": "2.6",
+      "usage": {
+        "completion_tokens": 106,
+        "prompt_tokens": 73,
+        "total_tokens": 179,
+        "prompt_tokens_details": {
+          "cached_tokens": 42
+        }
+      }
+    },
+    {
+      "id": "json",
+      "ok": true,
+      "content": "{\n  \"name\": \"小鱼\",\n  \"age\": 3\n}",
+      "reasoning": "The user is requesting output that contains only JSON. It should be an object where the name field is \"Xiaoyu\" and age is 3. No other text is needed.",
+      "sec": "1.7",
+      "usage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 77,
+        "total_tokens": 137,
+        "prompt_tokens_details": {
+          "cached_tokens": 42
+        }
+      }
+    }
+  ]
+}

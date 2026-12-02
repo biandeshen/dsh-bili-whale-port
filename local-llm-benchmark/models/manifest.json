@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-22T06:45:00+08:00",
+  "note": "模型身份记录。id 为 LM Studio 内部 id，可能与文件名不一致——以 filePath + sha256 为准（任务书 §九）。",
+  "runtime": {
+    "framework": "LM Studio",
+    "backend": "llama.cpp-win-x86_64-nvidia-cuda12-avx2",
+    "backendVersion": "2.80.1",
+    "apiBase": "http://127.0.0.1:1234",
+    "gpuBackend": "CUDA12",
+    "computeCapability": "7.5",
+    "driverVersion": "591.74",
+    "cudaVersion": "13.1"
+  },
+  "models": [
+    {
+      "slot": "candidate-1",
+      "lmstudioId": "qwen/qwen3.5-9b",
+      "filePath": "M:/MyAI/huggingface/models/lmstudio-community/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf",
+      "bytes": 5627044256,
+      "sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
+      "baseModel": "Qwen3.5-9B",
+      "trainingVariant": "instruct (lmstudio-community repack of official weights)",
+      "quantization": "Q4_K_M",
+      "arch": "qwen35",
+      "blockCount": 32,
+      "fullAttentionLayers": 8,
+      "trainingContext": 262144,
+      "kvBytesPerTokenF16": 32768,
+      "capabilities": ["tool_use"],
+      "multimodal": {
+        "isVlm": true,
+        "projector": "M:/MyAI/huggingface/models/lmstudio-community/Qwen3.5-9B-GGUF/mmproj-Qwen3.5-9B-BF16.gguf",
+        "projectorBytes": 921704480
+      },
+      "status": "tested-complete",
+      "quantizationEvidence": "社区 Q4_K_M，无官方 QAT 对照；任务书 §3.2 归类为『有质量证据的 Q4_K_M』待阶段 E 实测验证"
+    },
+    {
+      "slot": "candidate-2",
+      "lmstudioId": "google/gemma-4-12b-qat",
+      "filePath": "M:/MyAI/huggingface/models/lmstudio-community/gemma-4-12B-it-QAT-GGUF/gemma-4-12B-it-QAT-Q4_0.gguf",
+      "bytes": 6975878560,
+      "sha256": "929fde4e951e520b74806268e8e8ffaa20a20fab955f3606d5ce7b2c35798501",
+      "baseModel": "Gemma 4 12B it",
+      "trainingVariant": "QAT (Quantization-Aware Training, official Google)",
+      "quantization": "Q4_0",
+      "arch": "gemma4",
+      "blockCount": 48,
+      "fullAttentionLayers": 8,
+      "slidingWindowLayers": 40,
+      "slidingWindow": 1024,
+      "trainingContext": 262144,
+      "kvBytesPerTokenF16": 16384,
+      "kvFixedBytesF16": 335544320,
+      "capabilities": ["tool_use"],
+      "multimodal": {
+        "isVlm": true,
+        "projector": "M:/MyAI/huggingface/models/lmstudio-community/gemma-4-12B-it-QAT-GGUF/mmproj-gemma-4-12B-it-QAT-BF16.gguf",
+        "projectorBytes": 175115328
+      },
+      "status": "tested-complete",
+      "quantizationEvidence": "官方 QAT，任务书 §3.2 最高优先档"
+    },
+    {
+      "slot": "candidate-3",
+      "lmstudioId": "mimo-v2.6-distill-qwen-9b",
+      "filePath": "M:/MyAI/huggingface/models/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF/MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+      "bytes": 5841049120,
+      "sha256": "4bca6f18c73f72270c7a20c2ea2bea581de8246e318714277120369d34048c81",
+      "baseModel": "MiMo-V2.6-9B",
+      "trainingVariant": "distill of Qwen3.5-9B base (Xiaomi MiMo V2.6 teacher)",
+      "quantization": "Q4_K_M",
+      "quantizer": "bartowski",
+      "arch": "qwen35",
+      "blockCount": 32,
+      "fullAttentionLayers": 8,
+      "trainingContext": 262144,
+      "kvBytesPerTokenF16": 32768,
+      "capabilities": ["tool_use"],
+      "multimodal": {
+        "isVlm": true,
+        "projector": "M:/MyAI/huggingface/models/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF/mmproj-MiMo-V2.6-Distill-Qwen-9B-f16.gguf",
+        "projectorBytes": 918166048,
+        "projectorArch": "clip"
+      },
+      "status": "tested-complete",
+      "downloadCompletedAt": "2026-11-25T01:22:00+08:00",
+      "kvShapeNote": "GGUF 元数据与 Qwen3.5-9B 完全同形（arch/层数/全注意力间隔/head_count_kv/head_dim 全同），KV 预算可直接复用 Qwen 实测边界（f16 32768 B/token，160k 满速/192k 溢出）。权重仅多 190 MiB。",
+      "quantizationEvidence": "社区 Q4_K_M（bartowski），无官方 QAT 对照；任务书 §3.2 归类为『有质量证据的 Q4_K_M』，质量证据待阶段 E 实测。"
+    }
+  ],
+  "control": {
+    "slot": "non-qat-comparison-only",
+    "lmstudioId": "google/gemma-4-12b",
+    "filePath": "M:/MyAI/huggingface/models/lmstudio-community/gemma-4-12B-it-GGUF/gemma-4-12B-it-Q4_K_M.gguf",
+    "bytes": 7381384864,
+    "sha256": null,
+    "note": "非 QAT 社区量化。任务书 §四明令不得与 QAT 结果混淆。仅作必要时对照，不计入候选名额。"
+  },
+  "excludedFromFirstBatch": [
+    {
+      "lmstudioId": "qwen3.5-9b-mtp",
+      "reason": "MTP 变体；任务书 §八.7 不默认测 MTP"
+    },
+    {
+      "lmstudioId": "qwen/qwen3.5-35b-a3b",
+      "reason": "MoE 大模型；任务书 §五只保留纸面研究，不进入首批下载"
+    },
+    {
+      "lmstudioId": "qwen3.6-35b-a3b-mtp",
+      "reason": "MoE + MTP 双重排除"
+    }
+  ]
+}

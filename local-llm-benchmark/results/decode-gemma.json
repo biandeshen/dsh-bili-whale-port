@@ -1,0 +1,34 @@
+{
+  "model": "google/gemma-4-12b-qat",
+  "ctx": 65536,
+  "genTokensRequested": 512,
+  "runs": [
+    {
+      "ttftMs": 135,
+      "totalMs": 7004,
+      "completionTokens": 360,
+      "decodeTps": 52.26,
+      "approx": false
+    },
+    {
+      "ttftMs": 204,
+      "totalMs": 6810,
+      "completionTokens": 337,
+      "decodeTps": 50.86,
+      "approx": false
+    },
+    {
+      "ttftMs": 289,
+      "totalMs": 6919,
+      "completionTokens": 337,
+      "decodeTps": 50.68,
+      "approx": false
+    }
+  ],
+  "decodeTpsMedian": 50.86,
+  "decodeTpsMin": 50.68,
+  "decodeTpsMax": 52.26,
+  "method": "streaming TTFT 分离；decode = (completion_tokens-1)/(total-TTFT)；中位数",
+  "thinkingDisabled": true,
+  "measuredAt": "2026-11-24T17:47:04.793Z"
+}

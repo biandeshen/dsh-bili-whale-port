@@ -1,0 +1,118 @@
+{
+  "protocol": {
+    "version": 1,
+    "decision": "9B/64K 能否靠工具检索回答大仓全局问题，代价多少 token",
+    "arms": {
+      "A": "dump(60K前缀)",
+      "B": "retrieval(map+grep+read)",
+      "C": "oracle(单文件=理解上界)"
+    },
+    "model": "qwen/qwen3.5-9b",
+    "temperature": 0,
+    "reasoningEffort": "none",
+    "repoFiles": 490,
+    "repoMapTokens": 19048,
+    "questions": [
+      {
+        "id": "q1",
+        "q": "仓库里有一个常量叫 FALLBACK_MAX_TOKENS，它的值是多少？只回答数字，不要解释。",
+        "truth": "64000（源码写 64_000）"
+      },
+      {
+        "id": "q2",
+        "q": "仓库里有一个常量叫 STALL_STEP_MAX，它的值是多少？只回答数字。",
+        "truth": "6（stall-backoff.ts）"
+      },
+      {
+        "id": "q3",
+        "q": "仓库里有一个常量叫 STALL_MAX_MINUTES，它的值是多少？只回答数字。",
+        "truth": "60（stall-backoff.ts）"
+      }
+    ],
+    "frozenAt": "2026-11-24T19:27:01.336Z"
+  },
+  "repoMapTokens": 19048,
+  "armA": {
+    "coveredFiles": 13,
+    "totalFiles": 490,
+    "dumpTokens": 60000,
+    "results": [
+      {
+        "id": "q1",
+        "ok": true,
+        "answer": "64000",
+        "promptTokens": 40347
+      },
+      {
+        "id": "q2",
+        "ok": false,
+        "answer": "3",
+        "promptTokens": 40343
+      },
+      {
+        "id": "q3",
+        "ok": false,
+        "answer": "未包含",
+        "promptTokens": 40344
+      }
+    ]
+  },
+  "armB": {
+    "results": [
+      {
+        "id": "q1",
+        "ok": true,
+        "answer": "64000",
+        "calls": 2,
+        "promptTokens": 18233,
+        "finished": true
+      },
+      {
+        "id": "q2",
+        "ok": true,
+        "answer": "6",
+        "calls": 1,
+        "promptTokens": 18542,
+        "finished": false
+      },
+      {
+        "id": "q3",
+        "ok": true,
+        "answer": "60",
+        "calls": 1,
+        "promptTokens": 18330,
+        "finished": false
+      }
+    ]
+  },
+  "armC": {
+    "results": [
+      {
+        "id": "q1",
+        "file": "packages/adapters/cortico-bot-xiaoyu/src/context-budget.ts",
+        "ok": true,
+        "answer": "64000",
+        "promptTokens": 1292
+      },
+      {
+        "id": "q2",
+        "file": "packages/adapters/cortico-bot-xiaoyu/src/stall-backoff.ts",
+        "ok": true,
+        "answer": "6",
+        "promptTokens": 719
+      },
+      {
+        "id": "q3",
+        "file": "packages/adapters/cortico-bot-xiaoyu/src/stall-backoff.ts",
+        "ok": true,
+        "answer": "60",
+        "promptTokens": 720
+      }
+    ]
+  },
+  "summary": {
+    "A": 1,
+    "B": 3,
+    "C": 3
+  }
+}

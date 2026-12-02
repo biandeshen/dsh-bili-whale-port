@@ -1,0 +1,34 @@
+{
+  "model": "qwen/qwen3.5-9b",
+  "ctx": 65536,
+  "genTokensRequested": 512,
+  "runs": [
+    {
+      "ttftMs": 163,
+      "totalMs": 5098,
+      "completionTokens": 292,
+      "decodeTps": 58.97,
+      "approx": false
+    },
+    {
+      "ttftMs": 195,
+      "totalMs": 5379,
+      "completionTokens": 292,
+      "decodeTps": 56.13,
+      "approx": false
+    },
+    {
+      "ttftMs": 137,
+      "totalMs": 5023,
+      "completionTokens": 292,
+      "decodeTps": 59.56,
+      "approx": false
+    }
+  ],
+  "decodeTpsMedian": 58.97,
+  "decodeTpsMin": 56.13,
+  "decodeTpsMax": 59.56,
+  "method": "streaming TTFT 分离；decode = (completion_tokens-1)/(total-TTFT)；中位数",
+  "thinkingDisabled": true,
+  "measuredAt": "2026-11-24T17:46:04.715Z"
+}

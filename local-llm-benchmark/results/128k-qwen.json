@@ -1,0 +1,29 @@
+{
+  "model": "qwen/qwen3.5-9b",
+  "ctx": 131072,
+  "targetTokens": 120000,
+  "reserveOutputTokens": 4096,
+  "corpus": {
+    "root": "E:\\WorkSpace_Qoder\\dsh-bili-whale",
+    "fileCount": 33,
+    "chars": 221016
+  },
+  "coldLoadSec": 12.187,
+  "vramBeforeLoadMiB": 163,
+  "vramAfterLoadMiB": 10670,
+  "vramPeakMiB": 10676,
+  "ramFreeGBBefore": 9.6,
+  "inputTokens": 121470,
+  "outputTokens": 12,
+  "reasoningTokens": 0,
+  "prefillElapsedSec": 98.617,
+  "prefillTokPerSec": 1232,
+  "thresholdSec": 180,
+  "verdict": "PASS",
+  "markerFound": "tail",
+  "markerValue": "ORCA-TAIL-5A6F04",
+  "answer": "ORCA-TAIL-5A6F04",
+  "secondRunSec": 1.444,
+  "prefixCacheEffective": true,
+  "thinkingDisabled": true
+}

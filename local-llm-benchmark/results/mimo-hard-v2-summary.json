@@ -1,0 +1,20 @@
+{
+  "H1": {
+    "pass": true,
+    "turns": 35,
+    "toolCalls": 36,
+    "elapsedSec": 52
+  },
+  "H2": {
+    "pass": false,
+    "turns": 35,
+    "toolCalls": 55,
+    "elapsedSec": 102.7
+  },
+  "H3": {
+    "pass": true,
+    "turns": 9,
+    "toolCalls": 11,
+    "elapsedSec": 41.7
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "model": "mimo-v2.6-distill-qwen-9b",
+  "ctx": 65536,
+  "genTokensRequested": 512,
+  "runs": [
+    {
+      "ttftMs": 220,
+      "totalMs": 5099,
+      "completionTokens": 291,
+      "decodeTps": 59.44,
+      "approx": false
+    },
+    {
+      "ttftMs": 148,
+      "totalMs": 5059,
+      "completionTokens": 291,
+      "decodeTps": 59.05,
+      "approx": false
+    },
+    {
+      "ttftMs": 119,
+      "totalMs": 5036,
+      "completionTokens": 291,
+      "decodeTps": 58.98,
+      "approx": false
+    }
+  ],
+  "decodeTpsMedian": 59.05,
+  "decodeTpsMin": 58.98,
+  "decodeTpsMax": 59.44,
+  "method": "streaming TTFT 分离；decode = (completion_tokens-1)/(total-TTFT)；中位数",
+  "thinkingDisabled": true,
+  "measuredAt": "2026-11-24T17:48:11.202Z"
+}

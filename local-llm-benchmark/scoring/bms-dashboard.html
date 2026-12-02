@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMS 评分台 · 本地大模型</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#131a23; --panel2:#182029; --line:#25303d;
+  --ink:#e6edf3; --dim:#8b98a8; --dim2:#5d6a7a;
+  --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; --accent2:#a371f7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.55 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{padding:20px 26px 15px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#101720,#0b0f14)}
+h1{margin:0 0 5px;font-size:18px;font-weight:600;letter-spacing:.2px}
+.sub{color:var(--dim);font-size:12.5px}
+.sub b{color:var(--accent);font-weight:600}
+main{display:grid;grid-template-columns:274px 1fr;min-height:calc(100vh - 88px)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+
+aside{border-right:1px solid var(--line);padding:16px 18px;background:var(--panel)}
+.grp{margin-bottom:20px}
+.grp>label{display:block;font-size:11px;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--dim2);margin-bottom:8px;font-weight:600}
+.profiles{display:grid;gap:5px}
+.profiles button{all:unset;cursor:pointer;padding:7px 10px;border-radius:7px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--dim);
+  font-size:13px;transition:.14s;display:flex;justify-content:space-between;align-items:center}
+.profiles button:hover{border-color:#33404f;color:var(--ink)}
+.profiles button.on{background:#17293f;border-color:#2d5a8c;color:var(--accent);font-weight:600}
+.profiles button .k{font-size:10px;opacity:.55}
+
+.row{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:12.5px}
+.row input[type=range]{flex:1;accent-color:var(--accent);height:4px}
+.row .v{width:44px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px}
+input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px}
+label.cb{margin:0;cursor:pointer}
+.hint{font-size:11px;color:var(--dim2);line-height:1.45;margin-top:6px}
+.hint b{color:var(--accent)}
+
+.evscale{display:grid;gap:3px;margin-top:5px}
+.evrow{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim);
+  padding:3px 5px;border-radius:5px;cursor:pointer;transition:.12s}
+.evrow:hover{background:#1a222c}
+.evrow .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.evrow .n{flex:1}
+.evrow .f{color:var(--dim2);font-variant-numeric:tabular-nums}
+.evrow.on{background:#17293f;color:var(--accent);font-weight:600}
+.evrow.on .f{color:var(--accent)}
+
+section{padding:18px 24px;overflow-x:auto}
+.bar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:13px;
+  flex-wrap:wrap;gap:10px}
+.bar h2{margin:0;font-size:15px;font-weight:600}
+.legend{font-size:11.5px;color:var(--dim2)}
+.legend span{margin-left:12px;white-space:nowrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+thead th{text-align:left;padding:8px 9px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--dim2);border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;
+  cursor:pointer;user-select:none}
+thead th:hover{color:var(--ink)}
+thead th.num{text-align:right}
+thead th .arrow{opacity:.55;font-size:10px;margin-left:3px;color:var(--accent)}
+tbody tr{border-bottom:1px solid #1b232d;transition:.12s}
+tbody tr:hover{background:#161e27}
+tbody td{padding:9px;vertical-align:middle}
+tbody td.num{text-align:right;font-variant-numeric:tabular-nums}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:6px;background:var(--panel2);color:var(--dim);font-size:11.5px;font-weight:600}
+.rank.top{background:#1a3252;color:var(--accent)}
+.mname{font-weight:500}
+.mnote{font-size:11px;color:var(--dim2);margin-top:2px;line-height:1.4;max-width:330px}
+
+.score{font-weight:600;font-variant-numeric:tabular-nums}
+.sbar{height:5px;border-radius:3px;background:#1e2732;overflow:hidden;margin-top:4px;min-width:70px}
+.sbar i{display:block;height:100%;border-radius:3px}
+
+.chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10.5px;
+  font-weight:600;letter-spacing:.2px}
+.chip.A{background:#0d2f1a;color:#3fb950}
+.chip.B{background:#10293b;color:#58a6ff}
+.chip.C{background:#2b2414;color:#d29922}
+.chip.D{background:#2f1a12;color:#e3873c}
+.chip.E{background:#2c1620;color:#f778ba}
+.chip.F{background:#232a32;color:#5d6a7a}
+
+.tag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10.5px;
+  white-space:nowrap;border:1px solid}
+.tag.meas{background:#0d2f1a;color:#3fb950;border-color:#1a4d2b}
+.tag.part{background:#10293b;color:#58a6ff;border-color:#1d4a70}
+.tag.ext{background:#2b2414;color:#d29922;border-color:#4a3c1a}
+.tag.no{background:#1c2229;color:#5d6a7a;border-color:#252f3a}
+
+.empty{padding:40px;text-align:center;color:var(--dim2);line-height:1.7}
+.warnbox{margin:14px 0 0;padding:11px 14px;border-left:3px solid var(--warn);
+  background:#1a1608;border-radius:0 6px 6px 0;font-size:12px;color:#c9b98a;line-height:1.55}
+.warnbox b{color:var(--warn)}
+
+footer{padding:13px 24px;border-top:1px solid var(--line);color:var(--dim2);
+  font-size:11.5px;line-height:1.65}
+footer b{color:var(--warn)}
+footer code{background:#1a222c;padding:1px 5px;border-radius:4px;color:var(--dim);font-size:11px}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>BMS 评分台 &middot; 本地可部署大模型</h1>
+  <div class="sub">基准分 <b id="hdr-ref">—</b> &middot; 共 <b id="hdr-count">—</b> 个模型 &middot; 证据阈值 <b id="hdr-thr">—</b></div>
+</header>
+<main>
+  <aside>
+    <div class="grp">
+      <label>使用场景</label>
+      <div class="profiles" id="profiles"></div>
+      <div class="hint">同一份数据，不同用途排出不同分。</div>
+    </div>
+    <div class="grp">
+      <label>证据信任阈值</label>
+      <div class="evscale" id="evscale"></div>
+      <div class="hint" id="thr-hint"></div>
+    </div>
+    <div class="grp">
+      <label>显示</label>
+      <div class="row"><input type="checkbox" id="opt-zero" checked><label for="opt-zero" class="cb">显示未得分模型</label></div>
+    </div>
+    <div class="grp">
+      <label>参数加成强度</label>
+      <div class="row">
+        <input type="range" id="bonus" min="0" max="2" step="0.25" value="1">
+        <span class="v" id="bonus-v">1.00&times;</span>
+      </div>
+      <div class="hint">1.00&times; = 默认（上限 +12%）。0 = 完全不计参数量优势。</div>
+    </div>
+    <div class="grp">
+      <label>曲线陡峭度</label>
+      <div class="row">
+        <input type="range" id="curve" min="0.5" max="1.5" step="0.1" value="1">
+        <span class="v" id="curve-v">1.0</span>
+      </div>
+      <div class="hint">仅用于敏感性测试：分值离 60 分线的距离放大或收拢。</div>
+    </div>
+  </aside>
+  <section>
+    <div class="bar">
+      <h2 id="table-title">综合通用</h2>
+      <div class="legend">
+        <span><i style="background:#3fb950"></i>本机实测</span>
+        <span><i style="background:#d29922"></i>第三方引用</span>
+        <span><i style="background:#5d6a7a"></i>无数据</span>
+      </div>
+    </div>
+    <div id="tablewrap"></div>
+    <div id="warnwrap"></div>
+  </section>
+</main>
+<footer>
+  <b>这套分数不能当「模型好坏结论」。</b>列出 <span id="foot-n">—</span> 个模型，其中本机实测的只有 3 个；
+  其余按 F = 0 分计。把阈值调到 D 会看到更多模型出现分数，但那来自第三方实测或推算，不是本机证据。
+  <br>评分规则见 <code>scoring/BMS-v1.md</code>；每条曲线锚点都可改（改 <code>bms-core.mjs</code> 后重跑 build-market + build-dashboard）。
+</footer>
+<script>
+const DATA = {"meta":{"version":1,"generatedAt":"2026-11-22T21:06:41.219Z","referenceHardware":[{"id":"rtx2080ti-11g","name":"RTX 2080 Ti 11GB (TB3)","bwGBs":616,"vramGiB":11,"priceCny":0,"note":"已有"},{"id":"rtx3090-24g","name":"RTX 3090 24GB (二手)","bwGBs":936,"vramGiB":24,"priceCny":5500},{"id":"rtx5090-32g","name":"RTX 5090 32GB","bwGBs":1792,"vramGiB":32,"priceCny":16000},{"id":"m5max-128g","name":"M5 Max 128GB","bwGBs":614,"vramGiB":128,"priceCny":36700},{"id":"m5ultra-256g","name":"M5 Ultra 256GB","bwGBs":1200,"vramGiB":256,"priceCny":68400},{"id":"dgx-spark-128g","name":"DGX Spark 128GB","bwGBs":273,"vramGiB":119,"priceCny":50000}],"warnings":["measured 只有 3 个模型有值，其余全空 → 默认按 F(0分) 计","external 是第三方实测，硬件不同，等级 D","derived 由带宽模型推算，不是任何人的实测","评分台允许调节\"信任阈值\"，但那是假设，不是证据"]},"models":[{"id":"qwen35-9b","name":"Qwen3.5-9B","paramsB":9,"isMoE":false,"activeB":9,"quant":"Q4_K_M","fileGiB":5.24,"arch":"qwen35 · 32层/8全注意力","vendor":"Qwen","release":"2026","tier":"local-11g","measured":{"contextVerifiedTier":131072,"prefillSecAt60K":36.5,"decodeTps":40.7,"vramGiB":8.36,"longCtx":{"passed":8,"total":8},"agent":{"passed":7,"total":7},"structuredOutput":true,"toolCallParse":true,"coding":{"passed":4,"total":4},"chinese":{"passed":1,"total":1},"multimodalVerified":false,"longRun":null},"evidence":{"context":"A","prefill":"A","decode":"A","longCtx":"B","agent":"B","structuredOutput":"B","coding":"B","chinese":"B","engineering":"F","multimodal":"F","longRun":"F"},"note":"本报告唯一多维度实测的模型","dataTier":"measured"},{"id":"gemma4-12b-qat","name":"Gemma 4 12B QAT","paramsB":12,"isMoE":false,"activeB":12,"quant":"QAT-Q4","fileGiB":6.5,"arch":"gemma4 · 48层/8全局+40滑动","vendor":"Google","release":"2026","tier":"local-11g","measured":{"contextVerifiedTier":65536,"prefillSecAt60K":64,"decodeTps":34.2,"vramGiB":9.26,"longCtx":{"passed":7,"total":8},"agent":{"passed":7,"total":7},"structuredOutput":true,"toolCallParse":true,"coding":{"passed":4,"total":4},"chinese":{"passed":1,"total":1},"multimodalVerified":false,"longRun":null},"evidence":{"context":"A","prefill":"A","decode":"A","longCtx":"B","agent":"B","structuredOutput":"B","coding":"B","chinese":"B","engineering":"F","multimodal":"F","longRun":"F"},"note":"128K 两次复测均 188.9s 超时；默认开思考需 reasoning_effort=none","dataTier":"measured"},{"id":"qwen35-dsv4-9b","name":"Qwen3.5-9B-DeepSeek-V4-Flash","paramsB":9,"isMoE":false,"activeB":9,"quant":"Q4_K_S","fileGiB":5,"arch":"qwen35 · 蒸馏+imatrix","vendor":"Jackrong (社区)","release":"2026","tier":"local-11g","measured":{"contextVerifiedTier":163840,"prefillSecAt60K":null,"decodeTps":49.5,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"A","prefill":"F","decode":"A","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"只做过档位扫描（32K 固定前缀），没测 60K 预填充与任务能力","dataTier":"measured-partial"},{"id":"qwen35-35b-a3b","name":"Qwen3.5-35B-A3B","paramsB":35,"isMoE":true,"activeB":3,"quant":"IQ4_XS","fileGiB":19.7,"arch":"qwen35moe · 35B总/3B激活","vendor":"Qwen","release":"2026","tier":"local-22g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"本机有 GGUF 但从未加载；11GB 装不下","dataTier":"none","assumedContext":262144,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"qwen35-27b","name":"Qwen3.5-27B","paramsB":27,"isMoE":false,"activeB":27,"quant":"Q4_K_M","fileGiB":17.98,"arch":"dense","vendor":"Qwen","release":"2026","tier":"local-22g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"本机未下载；体积来自 bartowski 发布页（外部）","dataTier":"none","assumedContext":262144,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"qwen35-122b-a10b","name":"Qwen3.5-122B-A10B","paramsB":122,"isMoE":true,"activeB":10,"quant":"Q6_K","fileGiB":104,"arch":"qwen35moe · 122B总/10B激活","vendor":"Qwen","release":"2026","tier":"local-128g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"external":{"decodeTps":14,"source":"Llama Builds · DGX Spark Q6_K","level":"D"},"note":"需 128GB 级设备","dataTier":"external","assumedContext":262144,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"qwen36-35b-a3b","name":"Qwen3.6-35B-A3B","paramsB":35,"isMoE":true,"activeB":3,"quant":"Q4","fileGiB":20.76,"arch":"qwen36moe · 35B总/3B激活","vendor":"Qwen","release":"2026","tier":"local-24g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"external":{"decodeTps":32,"source":"Llama Builds · DGX Spark Q8_0","level":"D"},"note":"新一代；DGX Spark 上的首选推荐","dataTier":"external","assumedContext":262144,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"qwen38-27b","name":"Qwen3.8-27B","paramsB":27,"isMoE":false,"activeB":27,"quant":"Q4","fileGiB":16,"arch":"dense","vendor":"Qwen","release":"2026","tier":"local-24g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"external":{"decodeTps":48,"source":"MacStories via VDF · M5 Ultra Q4","level":"D"},"note":"3.8 代；不能与 3.5/3.6 跑分串接为同一模型","dataTier":"external","assumedContext":262144,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"gemma4-26b-a4b","name":"Gemma 4 26B-A4B","paramsB":26,"isMoE":true,"activeB":4,"quant":"Q4","fileGiB":15,"arch":"gemma4moe · 26B总/4B激活","vendor":"Google","release":"2026","tier":"local-24g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"任务书 §五 列为纸面候选","dataTier":"none","assumedContext":131072,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"gpt-oss-20b","name":"gpt-oss-20b","paramsB":21,"isMoE":true,"activeB":3.6,"quant":"MXFP4","fileGiB":15,"arch":"gpt-oss MoE 21B/3.6B","vendor":"OpenAI","release":"2025","tier":"local-24g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"external":{"decodeTps":43,"source":"Llama Builds · DGX Spark","level":"D"},"note":"开源权重","dataTier":"external","assumedContext":131072,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"gpt-oss-120b","name":"gpt-oss-120b","paramsB":117,"isMoE":true,"activeB":5.1,"quant":"MXFP4","fileGiB":63,"arch":"gpt-oss MoE 117B/5.1B","vendor":"OpenAI","release":"2025","tier":"local-128g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"external":{"decodeTps":41,"source":"Spheron · DGX Spark","level":"D"},"note":"需大内存设备","dataTier":"external","assumedContext":131072,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"llama33-70b","name":"Llama 3.3 70B","paramsB":70,"isMoE":false,"activeB":70,"quant":"Q8_0","fileGiB":81,"arch":"dense","vendor":"Meta","release":"2024","tier":"local-96g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"external":{"decodeTps":2.7,"source":"Llama Builds · DGX Spark Q8_0","level":"D"},"note":"发布超 12 个月，按任务书 §3.1 仅作基线","dataTier":"external","assumedContext":131072,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"glm53-flash","name":"GLM-5.3-Flash","paramsB":30,"isMoE":true,"activeB":3,"quant":"Q4","fileGiB":28.4,"arch":"GLM MoE 30B/3B","vendor":"Zhipu","release":"2026","tier":"local-32g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"体积来自 VDF 文章（外部）；中文能力强但未实测","dataTier":"none","assumedContext":131072,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"mistral-medium-35","name":"Mistral Medium 3.5","paramsB":40,"isMoE":false,"activeB":40,"quant":"Q4","fileGiB":24,"arch":"dense","vendor":"Mistral","release":"2026","tier":"local-32g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"纸面候选","dataTier":"none","assumedContext":131072,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"lfm25-8b-a1b","name":"LFM2.5-8B-A1B","paramsB":8,"isMoE":true,"activeB":1,"quant":"Q4_K_M","fileGiB":5,"arch":"lfm2moe · 8B总/1B激活","vendor":"Liquid AI","release":"2026","tier":"local-11g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"本机有但未测；MoE 小模型，长上下文是强项（未验证）","dataTier":"none","assumedContext":128000,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"qwen25-coder-7b","name":"Qwen2.5-Coder-7B","paramsB":7,"isMoE":false,"activeB":7,"quant":"Q4_K_M","fileGiB":4.7,"arch":"qwen2 dense","vendor":"Qwen","release":"2024","tier":"local-11g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"老一代（>12 月）但代码社区口碑好；原生上下文短","dataTier":"none","assumedContext":32768,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"},{"id":"starcoder2-7b","name":"StarCoder2-7B","paramsB":7,"isMoE":false,"activeB":7,"quant":"Q8_0","fileGiB":7.2,"arch":"starcoder2 dense","vendor":"BigCode","release":"2024","tier":"local-11g","measured":{"contextVerifiedTier":null,"prefillSecAt60K":null,"decodeTps":null,"vramGiB":null,"longCtx":null,"agent":null,"structuredOutput":null,"toolCallParse":null,"coding":null,"chinese":null,"multimodalVerified":false,"longRun":null},"evidence":{"context":"F","prefill":"F","decode":"F","longCtx":"F","agent":"F","structuredOutput":"F","coding":"F","chinese":"F","engineering":"F","multimodal":"F","longRun":"F"},"note":"训练上下文仅 16K，按 G2 门禁会直接淘汰","dataTier":"none","assumedContext":16384,"assumedContextSource":"发布页/模型卡宣称，未在本机验证"}]};
+// ── 证据等级 ──
+const EVID = {
+  A: { f: 1.00, label: '本机可复现' },
+  B: { f: 0.90, label: '本机单次' },
+  C: { f: 0.75, label: '第三方·同档' },
+  D: { f: 0.55, label: '第三方·异硬件' },
+  E: { f: 0.30, label: '厂商宣称' },
+  F: { f: 0.00, label: '无数据' },
+}
+const EV_ORDER = ['A', 'B', 'C', 'D', 'E', 'F']
+const evColor = (lv) => ({ A: '#3fb950', B: '#58a6ff', C: '#d29922', D: '#e3873c', E: '#f778ba', F: '#5d6a7a' }[lv] || '#5d6a7a')
+
+// ── 曲线 ──
+const interp = (x, a) => {
+  if (x == null || !isFinite(x)) return null
+  if (x <= a[0][0]) return a[0][1]
+  if (x >= a[a.length - 1][0]) return a[a.length - 1][1]
+  for (let i = 0; i < a.length - 1; i++) {
+    const [x0, y0] = a[i], [x1, y1] = a[i + 1]
+    if (x >= x0 && x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
+  }
+  return null
+}
+const interpLog = (x, a) => (x == null || !isFinite(x) || x <= 0) ? null : interp(Math.log2(x), a.map(([v, s]) => [Math.log2(v), s]))
+
+// 陡峭度：把分值离 60 分线的距离按 k 放大/收拢
+const shape = (arr, k) => (k === 1 ? arr : arr.map(([x, y]) => [x, Math.max(0, Math.min(100, 60 + (y - 60) * k))]))
+
+// 曲线：每 GiB 显存换到多少 K 上下文（C9）
+// 锚点来历：9B Q4 @128K = 128/10.4 = 12.3 K/GiB；35B-A3B @512K 双卡 = 512/36.9 = 13.9
+// 越省 KV 的架构（滑动窗口/MoE）在这条曲线上分高
+const CURVE_CTX_EFF = [[1, 5], [2, 15], [4, 30], [8, 50], [12, 65], [20, 82], [40, 95], [80, 100]]
+
+const CURVE_TOKENS_PER_TASK = [[8000,100],[16000,92],[32000,82],[48000,74],[96000,52],[160000,32],[300000,15],[1000000,2]]
+
+const CURVES = {
+  context: [[8192, 10], [16384, 25], [32768, 45], [65536, 65], [131072, 80], [262144, 92], [524288, 100]],
+  accuracy: [[0, 0], [.5, 20], [.7, 40], [.85, 60], [.95, 82], [1, 100]],
+  prefill: [[10, 100], [20, 95], [40, 88], [60, 82], [90, 74], [120, 68], [180, 60], [300, 35], [600, 12], [1200, 2]],
+  decode: [[2, 4], [5, 10], [10, 30], [20, 55], [40, 78], [60, 88], [100, 96], [200, 100]],
+  vramEff: [[1, 10], [2, 20], [4, 35], [8, 50], [16, 65], [32, 82], [64, 95], [128, 100]],
+}
+
+// ── 参数档 ──
+const BANDS = [
+  { min: 0, max: 3, label: '<3B', ceiling: 55, bonus: 0 },
+  { min: 3, max: 9, label: '3–9B', ceiling: 82, bonus: .02 },
+  { min: 9, max: 27, label: '9–27B', ceiling: 92, bonus: .04 },
+  { min: 27, max: 70, label: '27–70B', ceiling: 100, bonus: .07 },
+  { min: 70, max: 200, label: '70–200B', ceiling: 100, bonus: .10 },
+  { min: 200, max: Infinity, label: '>200B', ceiling: 100, bonus: .12 },
+]
+const band = (p) => BANDS.find((b) => p >= b.min && p < b.max) || BANDS[BANDS.length - 1]
+
+// ── 场景 ──
+const PROFILES = {
+  general: { label: '综合通用', cap: { C1: 8, C2: 10, C3: 8, C4: 18, C5: 20, C6: 6, C7: 8, C8: 20 }, eff: { E1: 30, E2: 20, E3: 18, E4: 17, E5: 15 } },
+  coding: { label: '编码员工', cap: { C1: 18, C2: 12, C3: 10, C4: 22, C5: 25, C6: 0, C7: 3, C8: 8 }, eff: { E1: 34, E2: 17, E3: 17, E4: 17, E5: 15 } },
+  longctx: { label: '长文档/仓库', cap: { C1: 30, C2: 28, C3: 5, C4: 15, C5: 10, C6: 5, C7: 5, C8: 0 }, eff: { E1: 42, E2: 8, E3: 21, E4: 13, E5: 16 } },
+  companion: { label: '陪伴/角色', cap: { C1: 10, C2: 8, C3: 5, C4: 10, C5: 0, C6: 5, C7: 30, C8: 30 }, eff: { E1: 17, E2: 38, E3: 17, E4: 13, E5: 15 } },
+  budget: { label: '成本优先', cap: { C1: 10, C2: 8, C3: 5, C4: 15, C5: 12, C6: 0, C7: 5, C8: 0 }, eff: { E1: 16, E2: 16, E3: 8, E4: 42, E5: 18 } },
+  // ── 新增：上下文优先 ──
+  // 设计理由：行业惯例把"加显存"自动配对"换更大模型"，
+  // 隐含假设是"上下文够用就行"。如果你的需求是"128K 起步、256K 舒服"，
+  // 这个假设不成立 —— 上下文本身就是能力，不该只值 8–30 分。
+  ctxfirst: {
+    label: '上下文优先',
+    cap: { C1: 34, C2: 24, C3: 4, C4: 12, C5: 8, C6: 2, C7: 4, C8: 0 },
+    eff: { E1: 28, E2: 12, E3: 28, E4: 12, E5: 20 },
+    note: '把上下文深度/保真提到 70 权重，压缩其他；适合"先要能读完，再谈聪明"',
+  },
+  // ── 新增：上下文+质量并重 ──
+  ctxquality: {
+    label: '上下文+质量并重',
+    cap: { C1: 26, C2: 18, C3: 6, C4: 16, C5: 16, C6: 3, C7: 5, C8: 4 },
+    eff: { E1: 25, E2: 17, E3: 25, E4: 17, E5: 16 },
+    note: '上下文与任务能力等权，适合"既要读得完，也要做对"的一般工作',
+  },
+}
+const DIMS = {
+  C1: { n: '上下文深度', axis: 'cap' }, C2: { n: '上下文保真', axis: 'cap' },
+  C3: { n: '结构化输出', axis: 'cap' }, C4: { n: '工具/Agent', axis: 'cap' },
+  C5: { n: '真实工程', axis: 'cap' }, C6: { n: '多模态', axis: 'cap' },
+  C7: { n: '中文', axis: 'cap' }, C8: { n: '长时稳定', axis: 'cap' },
+  E1: { n: '预填充', axis: 'eff' }, E2: { n: '解码速度', axis: 'eff' },
+  E3: { n: '上下文性价比', axis: 'eff' }, E4: { n: '单位成本', axis: 'eff' },
+  E5: { n: '工具增强效率', axis: 'eff' },
+}
+
+const state = { profile: 'general', threshold: 'B', showZero: true, bonusScale: 1, curveScale: 1, sort: 'final', sortDir: -1 }
+
+// ── 门禁 ──
+// 两套判据：
+//   严格（阈值 A/B）—— 只认本机实测数据，缺一项就是没过
+//   宽松（阈值 C/D/E）—— 允许用外部引用或"该架构通常能到"的保守估计，
+//                        但必须在表里标出来，且不能声称是本机证据
+function gates(m) {
+  const strict = state.threshold === 'A' || state.threshold === 'B'
+
+  if (strict) {
+    const list = [
+      { id: 'G1', pass: m.dataTier === 'measured' || m.dataTier === 'measured-partial' },
+      { id: 'G2', pass: (m.measured.contextVerifiedTier || 0) >= 32768 },
+      { id: 'G3', pass: m.measured.prefillSecAt60K != null && m.measured.prefillSecAt60K <= 300 },
+      { id: 'G4', pass: m.measured.toolCallParse !== false },
+    ]
+    return { all: list.every((x) => x.pass), list, mode: 'strict' }
+  }
+
+  // 宽松模式：只要模型确实存在且能在某档硬件上部署，就允许入场，
+  // 但 G2/G3 缺失时标记为"假设满足"，而不是假装测过。
+  const ctx = m.measured.contextVerifiedTier
+  const pre = m.measured.prefillSecAt60K
+  const assumeCtx = m.assumedContext ?? 65536      // 现代模型的保守下限
+  const list = [
+    { id: 'G1', pass: true, assumed: false },
+    { id: 'G2', pass: (ctx ?? assumeCtx) >= 32768, assumed: ctx == null },
+    { id: 'G3', pass: true, assumed: pre == null },  // 宽松模式不卡速度门槛
+    { id: 'G4', pass: m.assumedToolCall !== false, assumed: m.measured.toolCallParse == null },
+  ]
+  return { all: list.every((x) => x.pass), list, mode: 'loose' }
+}
+
+// ── 证据有效系数：低于阈值一律 0 ──
+function evFactor(level) {
+  const ti = EV_ORDER.indexOf(state.threshold)
+  const li = EV_ORDER.indexOf(level || 'F')
+  if (li < 0 || li > ti) return 0
+  return EVID[level].f
+}
+
+// ── 单维度 ──
+function dimValue(m, code) {
+  const M = m.measured
+  const k = state.curveScale
+  switch (code) {
+    case 'C1': {
+      const v = M.contextVerifiedTier
+      if (v == null) {
+        // 宽松模式：用 assumedContext（模型卡的标称或社区共识）参与，
+        // 但证据等级降到 E（厂商宣称），因为它不是实测
+        if (state.threshold === 'A' || state.threshold === 'B') return { raw: null, curve: null, cov: 1, ev: 'F' }
+        const a = m.assumedContext
+        if (a == null) return { raw: null, curve: null, cov: 1, ev: 'F' }
+        return { raw: a, curve: interpLog(a, shape(CURVES.context, k)), cov: 1, ev: 'E', assumed: true }
+      }
+      return { raw: v, curve: interpLog(v, shape(CURVES.context, k)), cov: 1, ev: m.evidence.context || 'F' }
+    }
+    case 'C2': {
+      const a = M.longCtx
+      if (!a || !a.total) return { raw: null, curve: null, cov: 0, ev: 'F' }
+      const acc = a.passed / a.total
+      const cov = a.total >= 16 ? 1 : a.total >= 8 ? .85 : a.total >= 4 ? .6 : 0
+      return { raw: acc, curve: interp(acc, CURVES.accuracy), cov, ev: cov > 0 ? (m.evidence.longCtx || 'F') : 'F' }
+    }
+    case 'C3': {
+      if (M.structuredOutput !== true) return { raw: null, curve: null, cov: 1, ev: 'F' }
+      return { raw: 100, curve: 100, cov: 1, ev: m.evidence.structuredOutput || 'F' }
+    }
+    case 'C4': {
+      const a = M.agent
+      if (!a || !a.total) return { raw: null, curve: null, cov: 0, ev: 'F' }
+      const r = a.passed / a.total
+      const cov = a.total >= 6 ? 1 : a.total >= 3 ? .7 : 0
+      return { raw: r, curve: interp(r, CURVES.accuracy), cov, ev: cov > 0 ? (m.evidence.agent || 'F') : 'F' }
+    }
+    case 'C5': return { raw: null, curve: null, cov: 0, ev: 'F' }
+    case 'C6': {
+      if (M.multimodalVerified !== true) return { raw: null, curve: null, cov: 1, ev: 'F' }
+      return { raw: 100, curve: 100, cov: 1, ev: m.evidence.multimodal || 'F' }
+    }
+    case 'C7': {
+      const a = M.chinese
+      if (!a || !a.total) return { raw: null, curve: null, cov: 0, ev: 'F' }
+      const r = a.passed / a.total
+      const cov = a.total >= 5 ? 1 : a.total >= 2 ? .5 : 0
+      return { raw: r, curve: interp(r, CURVES.accuracy), cov, ev: cov > 0 ? (m.evidence.chinese || 'F') : 'F' }
+    }
+    case 'C8': {
+      if (!M.longRun || M.longRun.verified !== true) return { raw: null, curve: null, cov: 1, ev: 'F' }
+      return { raw: M.longRun.score, curve: M.longRun.score, cov: 1, ev: m.evidence.longRun || 'F' }
+    }
+    case 'E1': {
+      const v = M.prefillSecAt60K
+      if (v == null) return { raw: null, curve: null, cov: 1, ev: 'F' }
+      return { raw: v, curve: interp(v, shape(CURVES.prefill, 2 - k)), cov: 1, ev: m.evidence.prefill || 'F' }
+    }
+    case 'E2': {
+      let v = M.decodeTps, ev = m.evidence.decode || 'F'
+      if (v == null && m.external && m.external.decodeTps != null) { v = m.external.decodeTps; ev = m.external.level || 'D' }
+      if (v == null) return { raw: null, curve: null, cov: 1, ev: 'F' }
+      return { raw: v, curve: interp(v, shape(CURVES.decode, k)), cov: 1, ev }
+    }
+    case 'E3': {
+      const v = M.vramGiB, c = M.contextVerifiedTier
+      if (!v || !c) return { raw: null, curve: null, cov: 1, ev: 'F' }
+      const e = (c / 1024) / v
+      return { raw: e, curve: interpLog(e, CURVES.vramEff), cov: 1, ev: 'B' }
+    }
+    case 'E4': return { raw: null, curve: null, cov: 1, ev: 'F' }
+    case 'E5': {
+      // 每任务 token 消耗：越低越好。当前无实测数据 → 0 分
+      const v = M.tokensPerTask
+      if (v == null) return { raw: null, curve: null, cov: 0, ev: 'F' }
+      return { raw: v, curve: interpLog(v, CURVE_TOKENS_PER_TASK), cov: 1, ev: m.evidence.tooling || 'F' }
+    }
+    default: return { raw: null, curve: null, cov: 1, ev: 'F' }
+  }
+}
+
+// ── 评分 ──
+function score(m, profileKey) {
+  const P = PROFILES[profileKey]
+  const g = gates(m)
+  const b = band(m.paramsB)
+  const dims = {}
+  let cw = 0, ct = 0, ew = 0, et = 0
+
+  for (const code of Object.keys(DIMS)) {
+    const isCap = DIMS[code].axis === 'cap'
+    const w = isCap ? P.cap[code] : P.eff[code]
+    if (!w) { dims[code] = { skip: true }; continue }
+    const dv = dimValue(m, code)
+    const ef = evFactor(dv.ev)
+    const sc = dv.curve == null ? 0 : dv.curve * dv.cov * ef
+    dims[code] = { ...dv, weight: w, score: sc, evFactor: ef }
+    if (isCap) { cw += sc * w; ct += w } else { ew += sc * w; et += w }
+  }
+
+  const capRaw = ct ? cw / ct : 0
+  const bonusAmt = b.bonus * state.bonusScale
+  const cap = Math.min(b.ceiling, capRaw * (1 + bonusAmt))
+  const eff = et ? ew / et : 0
+  const final = (g.all && m.dataTier !== 'none') ? (cap * .5 + eff * .5) : 0
+
+  let coveredW = 0, totalW = 0
+  for (const d of Object.values(dims)) {
+    if (d.skip) continue
+    totalW += d.weight
+    if (d.score > 0) coveredW += d.weight
+  }
+
+  return {
+    model: m, gates: g, band: b, dims,
+    cap: +cap.toFixed(1), eff: +eff.toFixed(1), final: +final.toFixed(1),
+    coverage: totalW ? coveredW / totalW : 0, bonusAmt,
+  }
+}
+
+// ── 渲染 ──
+function renderProfiles() {
+  const el = document.getElementById('profiles')
+  el.innerHTML = ''
+  for (const [k, v] of Object.entries(PROFILES)) {
+    const b = document.createElement('button')
+    b.className = k === state.profile ? 'on' : ''
+    b.innerHTML = '<span>' + v.label + '</span><span class="k">' + k + '</span>'
+    b.onclick = () => { state.profile = k; renderProfiles(); render() }
+    el.appendChild(b)
+  }
+}
+
+function renderEvScale() {
+  const el = document.getElementById('evscale')
+  el.innerHTML = ''
+  for (const lv of ['A', 'B', 'C', 'D', 'E']) {
+    const e = EVID[lv]
+    const row = document.createElement('div')
+    row.className = 'evrow' + (lv === state.threshold ? ' on' : '')
+    row.innerHTML = '<span class="dot" style="background:' + evColor(lv) + '"></span>' +
+      '<span class="n">' + lv + ' · ' + e.label + '</span><span class="f">×' + e.f.toFixed(2) + '</span>'
+    row.onclick = () => { state.threshold = lv; renderEvScale(); render() }
+    el.appendChild(row)
+  }
+  const ext = DATA.models.filter((m) => m.external).length
+  const strict = state.threshold === 'A' || state.threshold === 'B'
+  document.getElementById('thr-hint').innerHTML = strict
+    ? '当前只接受本机实测。只有 <b>2</b> 个模型能得分，其余按 0 计。'
+    : '接受第三方引用后，另有 <b>' + ext + '</b> 个模型会得正分（等级 D，来自别人在不同硬件上的实测）。'
+}
+
+function dominantEvidence(r) {
+  let best = 'F'
+  for (const d of Object.values(r.dims)) {
+    if (d.skip || d.evFactor <= 0) continue
+    if (EV_ORDER.indexOf(d.ev) < EV_ORDER.indexOf(best)) best = d.ev
+  }
+  return best
+}
+
+function tierTag(t) {
+  if (t === 'measured') return '<span class="tag meas">本机实测</span>'
+  if (t === 'measured-partial') return '<span class="tag part">部分实测</span>'
+  if (t === 'external') return '<span class="tag ext">第三方引用</span>'
+  return '<span class="tag no">无数据</span>'
+}
+
+function render() {
+  document.getElementById('table-title').textContent = PROFILES[state.profile].label
+  document.getElementById('hdr-thr').textContent = state.threshold + ' 及以上'
+  document.getElementById('hdr-count').textContent = DATA.models.length
+  document.getElementById('hdr-ref').textContent = DATA.meta.referenceHardware[0].name
+  document.getElementById('foot-n').textContent = DATA.models.length
+  document.getElementById('bonus-v').innerHTML = state.bonusScale.toFixed(2) + '&times;'
+  document.getElementById('curve-v').textContent = state.curveScale.toFixed(1)
+
+  const rows = DATA.models.map((m) => score(m, state.profile))
+  const key = state.sort
+  rows.sort((a, b) => {
+    let av, bv
+    if (key === 'name') { av = a.model.name; bv = b.model.name; return av < bv ? -state.sortDir : av > bv ? state.sortDir : 0 }
+    if (key === 'params') { av = a.model.paramsB; bv = b.model.paramsB }
+    else if (key === 'coverage') { av = a.coverage; bv = b.coverage }
+    else { av = a.final; bv = b.final }
+    return (av - bv) * state.sortDir
+  })
+
+  const wrap = document.getElementById('tablewrap')
+  const shown = rows.filter((r) => state.showZero || r.final > 0)
+
+  if (!shown.length) {
+    wrap.innerHTML = '<div class="empty">当前阈值下没有模型能得分。<br>把证据阈值调到 D 可以看第三方引用的模型。</div>'
+    return
+  }
+
+  const arrow = (k) => key === k ? '<span class="arrow">' + (state.sortDir > 0 ? '▲' : '▼') + '</span>' : ''
+  let html = '<table><thead><tr>' +
+    '<th>#</th>' +
+    '<th data-k="name">模型' + arrow('name') + '</th>' +
+    '<th class="num" data-k="params">参数' + arrow('params') + '</th>' +
+    '<th class="num" data-k="final">总分' + arrow('final') + '</th>' +
+    '<th class="num">能力</th><th class="num">效率</th>' +
+    '<th class="num" data-k="coverage">证据' + arrow('coverage') + '</th>' +
+    '<th>数据来源</th></tr></thead><tbody>'
+
+  let rank = 0
+  for (const r of shown) {
+    const eligible = r.final > 0
+    if (eligible) rank++
+    const m = r.model
+    const evLv = eligible ? dominantEvidence(r) : 'F'
+    const pct = Math.max(0, Math.min(100, r.final))
+    const barColor = pct >= 60 ? '#3fb950' : pct >= 40 ? '#d29922' : '#f85149'
+    const note = [m.quant, m.fileGiB + ' GiB'].join(' · ')
+
+    html += '<tr' + (eligible ? '' : ' style="opacity:.46"') + '>' +
+      '<td>' + (eligible ? '<span class="rank' + (rank <= 3 ? ' top' : '') + '">' + rank + '</span>' : '—') + '</td>' +
+      '<td><div class="mname">' + m.name + '</div><div class="mnote">' + note + (m.note ? ' — ' + m.note : '') + '</div></td>' +
+      '<td class="num">' + m.paramsB + 'B' + (m.isMoE ? '<div class="mnote">MoE ' + m.activeB + 'B 激活</div>' : '') + '</td>' +
+      '<td class="num"><span class="score">' + (eligible ? r.final : '—') + '</span>' +
+        (eligible ? '<div class="sbar"><i style="width:' + pct + '%;background:' + barColor + '"></i></div>' : '') + '</td>' +
+      '<td class="num">' + (eligible ? r.cap : '—') + '</td>' +
+      '<td class="num">' + (eligible ? r.eff : '—') + '</td>' +
+      '<td class="num"><span class="chip ' + evLv + '">' + evLv + '</span>' +
+        (eligible ? '<div class="mnote">' + Math.round(r.coverage * 100) + '%</div>' : '') + '</td>' +
+      '<td>' + tierTag(m.dataTier) + '</td></tr>'
+  }
+  html += '</tbody></table>'
+  wrap.innerHTML = html
+
+  wrap.querySelectorAll('thead th[data-k]').forEach((th) => {
+    th.onclick = () => {
+      const k = th.dataset.k
+      if (state.sort === k) state.sortDir *= -1
+      else { state.sort = k; state.sortDir = k === 'name' ? 1 : -1 }
+      render()
+    }
+  })
+
+  // 结论提示
+  const scored = rows.filter((r) => r.final > 0)
+  const warn = document.getElementById('warnwrap')
+  if (state.threshold === 'A' || state.threshold === 'B') {
+    warn.innerHTML = scored.length
+      ? '<div class="warnbox"><b>当前只有 ' + scored.length + ' 个模型有本机证据。</b>' +
+        '第一名 ' + scored[0].model.name + '（' + scored[0].final + ' 分，证据覆盖 ' + Math.round(scored[0].coverage * 100) + '%）。' +
+        '其余 ' + (rows.length - scored.length) + ' 个模型<b>不是分数低，是没有数据</b> —— 显示为「—」而非 0 分。</div>'
+      : ''
+  } else {
+    warn.innerHTML = '<div class="warnbox"><b>已放宽到 ' + state.threshold + ' 级证据。</b>' +
+      '表里 ' + scored.length + ' 个模型的分来自第三方实测或跨硬件推算，' +
+      '<b>不能与本机实测的分数直接比较</b> —— 它们跑在不同的 GPU / 不同的推理框架上。</div>'
+  }
+}
+
+// ── 事件 ──
+document.getElementById('opt-zero').onchange = (e) => { state.showZero = e.target.checked; render() }
+document.getElementById('bonus').oninput = (e) => { state.bonusScale = Number(e.target.value); render() }
+document.getElementById('curve').oninput = (e) => { state.curveScale = Number(e.target.value); render() }
+
+// ── 启动 ──
+renderProfiles()
+renderEvScale()
+render()
+
+</script>
+</body>
+</html>

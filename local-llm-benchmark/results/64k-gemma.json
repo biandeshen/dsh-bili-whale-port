@@ -1,0 +1,29 @@
+{
+  "model": "google/gemma-4-12b-qat",
+  "ctx": 65536,
+  "targetTokens": 60000,
+  "reserveOutputTokens": 4096,
+  "corpus": {
+    "root": "E:\\WorkSpace_Qoder\\dsh-bili-whale",
+    "fileCount": 17,
+    "chars": 109222
+  },
+  "coldLoadSec": 11.712,
+  "vramBeforeLoadMiB": 163,
+  "vramAfterLoadMiB": 9468,
+  "vramPeakMiB": 9486,
+  "ramFreeGBBefore": 9.6,
+  "inputTokens": 61219,
+  "outputTokens": 13,
+  "reasoningTokens": 0,
+  "prefillElapsedSec": 63.971,
+  "prefillTokPerSec": 957,
+  "thresholdSec": 180,
+  "verdict": "PASS",
+  "markerFound": "tail",
+  "markerValue": "ORCA-TAIL-5A6F04",
+  "answer": "ORCA-TAIL-5A6F04",
+  "secondRunSec": 1.842,
+  "prefixCacheEffective": true,
+  "thinkingDisabled": true
+}

@@ -1,0 +1,143 @@
+{
+  "model": "mimo-v2.6-distill-qwen-9b",
+  "targetTokens": 60000,
+  "ctx": 65536,
+  "thinkingDisabled": true,
+  "docChars": 114041,
+  "charsPerToken": 1.89,
+  "passed": 7,
+  "total": 8,
+  "accuracy": 87.5,
+  "byCategory": {
+    "定位-头": {
+      "pass": 1,
+      "total": 1
+    },
+    "定位-尾": {
+      "pass": 1,
+      "total": 1
+    },
+    "定位-中": {
+      "pass": 1,
+      "total": 1
+    },
+    "多文件聚合": {
+      "pass": 0,
+      "total": 1
+    },
+    "近似主体区分": {
+      "pass": 1,
+      "total": 1
+    },
+    "多文件交叉引用": {
+      "pass": 1,
+      "total": 1
+    },
+    "无答案判断": {
+      "pass": 1,
+      "total": 1
+    },
+    "早期约束保持": {
+      "pass": 1,
+      "total": 1
+    }
+  },
+  "results": [
+    {
+      "id": "locate-head",
+      "category": "定位-头",
+      "question": "资料开头附近有一份档案，编号形如 HEAD-…。请只回答：这份档案的**负责归档人**是谁？",
+      "expected": "林舟",
+      "answer": "林舟。",
+      "ok": true,
+      "elapsedSec": 40.34,
+      "inputTokens": 61058,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "locate-tail",
+      "category": "定位-尾",
+      "question": "资料最后有一份档案，编号形如 TAIL-…。请只回答：这份档案的**归档地点**是哪个城市？",
+      "expected": "大理",
+      "answer": "大理。",
+      "ok": true,
+      "elapsedSec": 1.639,
+      "inputTokens": 61058,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "locate-middle",
+      "category": "定位-中",
+      "question": "资料中间有一份编号 MID-HARBOR-93 的档案。请只回答：它的归档地点是哪个城市？",
+      "expected": "宁波",
+      "answer": "宁波。",
+      "ok": true,
+      "elapsedSec": 1.707,
+      "inputTokens": 61057,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "count-facts",
+      "category": "多文件聚合",
+      "question": "这份资料里一共出现了几种**互不相同**的「档案 XXXX」编号？请只回答数字。",
+      "expected": "5",
+      "answer": "7",
+      "ok": false,
+      "elapsedSec": 1.286,
+      "inputTokens": 61056,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "confusable",
+      "category": "近似主体区分",
+      "question": "「鲸歌采集器」现在应当使用的**正式编号**是哪一个？请只回答编号本身。",
+      "expected": "REF-A7-2201",
+      "answer": "REF-A7-2201",
+      "ok": true,
+      "elapsedSec": 1.396,
+      "inputTokens": 61054,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "cross-ref",
+      "category": "多文件交叉引用",
+      "question": "本仓有一个函数叫 effectiveBudget，它接收的配置预算字段名是什么？请只回答字段名。",
+      "expected": "configured",
+      "answer": "configured",
+      "ok": true,
+      "elapsedSec": 1.039,
+      "inputTokens": 61054,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "no-answer",
+      "category": "无答案判断",
+      "question": "资料里有没有提到「蓝鲸项目」的预算金额？如果有请给出金额，如果没有请只回答「没有提到」。",
+      "expected": "没有提到",
+      "answer": "没有提到。",
+      "ok": true,
+      "elapsedSec": 1.59,
+      "inputTokens": 61058,
+      "ambiguityNoted": false,
+      "error": null
+    },
+    {
+      "id": "early-constraint",
+      "category": "早期约束保持",
+      "question": "请回答：TAIL-EMBER-26 的负责归档人是谁？注意：只回答人名，不要任何其它文字。",
+      "expected": "沈青（且只输出人名）",
+      "answer": "沈青",
+      "ok": true,
+      "elapsedSec": 2.331,
+      "inputTokens": 61059,
+      "ambiguityNoted": false,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "model": "google/gemma-4-12b-qat",
+  "ctx": 16384,
+  "checks": {
+    "load": {
+      "ok": true,
+      "loadSec": 11.847,
+      "vramBefore": 163,
+      "vramAfter": 8596,
+      "vramDeltaMiB": 8433
+    },
+    "gpuActive": {
+      "vramDeltaMiB": 8433,
+      "verdict": "gpu-offload-active"
+    },
+    "chinese": {
+      "ok": true,
+      "content": "鲸鱼用肺呼吸。",
+      "elapsed": 0.381,
+      "usage": {
+        "prompt_tokens": 24,
+        "completion_tokens": 7,
+        "total_tokens": 31,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "structuredOutput": {
+      "ok": true,
+      "parsed": {
+        "name": "小鱼",
+        "age": 3,
+        "tags": [
+          "鲸鱼",
+          "歌手"
+        ]
+      },
+      "raw": "{\n  \"name\": \"小鱼\",\n  \"age\": 3,\n  \"tags\": [\"鲸鱼\", \"歌手\"]\n}",
+      "elapsed": 1.018,
+      "error": null
+    },
+    "jsonObjectSupport": {
+      "supported": false,
+      "error": "{\"error\":\"'response_format.type' must be 'json_schema' or 'text'\"}",
+      "note": "LM Studio 2.80.1 只接受 json_schema/text；json_object 被拒。接入方需用 json_schema。"
+    },
+    "toolCall": {
+      "ok": true,
+      "toolName": "read_file",
+      "toolArgs": {
+        "path": "src/main/java/App.java"
+      },
+      "toolArgsValid": true,
+      "rawToolCalls": [
+        {
+          "type": "function",
+          "id": "pF9G9ER7CwgDksjggpmIsb4A9yVwLYPS",
+          "function": {
+            "name": "read_file",
+            "arguments": "{\"path\":\"src/main/java/App.java\"}"
+          }
+        }
+      ],
+      "content": "",
+      "elapsed": 0.717
+    },
+    "toolRestraint": {
+      "ok": true,
+      "toolCalls": [],
+      "content": "2"
+    },
+    "thinkingControl": {
+      "defaultEnablesThinking": true,
+      "reasoningTokensByDefault": 77,
+      "reasoningTokensWithOff": 0,
+      "offMethod": "reasoning_effort=none",
+      "note": "enable_thinking=false 实测无效，只有 reasoning_effort=none 生效"
+    }
+  },
+  "summary": {
+    "passed": 4,
+    "total": 4,
+    "verdict": "COMPATIBLE"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "model": "mimo-v2.6-distill-qwen-9b",
+  "ctx": 65536,
+  "targetTokens": 60000,
+  "reserveOutputTokens": 4096,
+  "corpus": {
+    "root": "E:\\WorkSpace_Qoder\\dsh-bili-whale",
+    "fileCount": 17,
+    "chars": 110323
+  },
+  "coldLoadSec": 30.251,
+  "vramBeforeLoadMiB": 50,
+  "vramAfterLoadMiB": 8641,
+  "vramPeakMiB": 8663,
+  "ramFreeGBBefore": 12.6,
+  "inputTokens": 60124,
+  "outputTokens": 41,
+  "reasoningTokens": 0,
+  "prefillElapsedSec": 39.619,
+  "prefillTokPerSec": 1518,
+  "thresholdSec": 180,
+  "verdict": "PASS",
+  "markerFound": "head",
+  "markerValue": "ORCA-HEAD-7F3A2B",
+  "answer": "ORCA-HEAD-7F3A2B / ORCA-MID-C8D19E / ORCA-TAIL-5A6F04（三处分别标注）",
+  "secondRunSec": 1.832,
+  "prefixCacheEffective": true,
+  "thinkingDisabled": true
+}

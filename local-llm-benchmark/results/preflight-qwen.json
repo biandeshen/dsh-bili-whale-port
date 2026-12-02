@@ -1,0 +1,79 @@
+{
+  "model": "qwen/qwen3.5-9b",
+  "ctx": 16384,
+  "checks": {
+    "load": {
+      "ok": true,
+      "loadSec": 12.625,
+      "vramBefore": 340,
+      "vramAfter": 7151,
+      "vramDeltaMiB": 6811
+    },
+    "gpuActive": {
+      "vramDeltaMiB": 6811,
+      "verdict": "gpu-offload-active"
+    },
+    "chinese": {
+      "ok": true,
+      "content": "鲸鱼用肺呼吸。",
+      "elapsed": 0.397,
+      "usage": {
+        "prompt_tokens": 22,
+        "completion_tokens": 7,
+        "total_tokens": 29,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "structuredOutput": {
+      "ok": true,
+      "parsed": {
+        "name": "小鱼",
+        "age": 3,
+        "tags": [
+          "鲸鱼",
+          "歌手"
+        ]
+      },
+      "raw": "{\"name\":\"小鱼\",\"age\":3,\"tags\":[\"鲸鱼\",\"歌手\"]}",
+      "elapsed": 0.59,
+      "error": null
+    },
+    "jsonObjectSupport": {
+      "supported": false,
+      "error": "{\"error\":\"'response_format.type' must be 'json_schema' or 'text'\"}",
+      "note": "LM Studio 2.80.1 只接受 json_schema/text；json_object 被拒。接入方需用 json_schema。"
+    },
+    "toolCall": {
+      "ok": true,
+      "toolName": "read_file",
+      "toolArgs": {
+        "path": "src/main/java/App.java"
+      },
+      "toolArgsValid": true,
+      "rawToolCalls": [
+        {
+          "type": "function",
+          "id": "Ci89MJg3b2GyFURxhTL0h9zLqMPo87fV",
+          "function": {
+            "name": "read_file",
+            "arguments": "{\"path\":\"src/main/java/App.java\"}"
+          }
+        }
+      ],
+      "content": "",
+      "elapsed": 1.27
+    },
+    "toolRestraint": {
+      "ok": true,
+      "toolCalls": [],
+      "content": "2"
+    }
+  },
+  "summary": {
+    "passed": 4,
+    "total": 4,
+    "verdict": "COMPATIBLE"
+  }
+}

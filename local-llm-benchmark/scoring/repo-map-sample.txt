@@ -1,0 +1,358 @@
+docs/evidence/probes/kernel-fork-probe.mjs: run
+docs/prototypes/console.js: delta nodeClass nodeEl render flush
+docs/prototypes/persona-data.js: estimateTokens defaultItems examplesText isConditional activeIn matchWorld compose detectConflicts snapshot
+docs/prototypes/persona-prompt.js: est msg esc renderList select updateStats renderPreview renderExamples editExample renderGreetings renderWorld loadNudge renderBudget renderCheck renderPresets renderCompare refreshAll
+docs/prototypes/prompt-studio.js: estimateTokens compose renderList reorder selectItem updateStats renderPreview renderWildcards expand countCombos mulberry msg bindToggle esc
+packages/adapters/cortico-adapter/src/index.ts: resetReadDedupe toCorticoToolDef toCorticoPanelDecl invokePanelMethod emitHostLog CorticoToolDef CorticoPanelDecl HostLogLike fingerprint
+packages/adapters/cortico-bot-xiaoyu/src/budget-config.ts: budgetConfigGroup readBudgetCaps XIAOYU_BUDGET_DEFAULTS XiaoyuBudgetConfigGroup
+packages/adapters/cortico-bot-xiaoyu/src/context-budget.ts: effectiveBudget FALLBACK_MAX_TOKENS BudgetInput EffectiveBudget finitePositive
+packages/adapters/cortico-bot-xiaoyu/src/context-config.ts: contextStageConfigGroup XIAOYU_CONTEXT_DEFAULTS ContextStagePolicy XiaoyuConfigGroup
+packages/adapters/cortico-bot-xiaoyu/src/cortico-definition.ts: createXiaoyuBotDefinition XIAOYU_MEMORY_NAME defaultHomeDir
+packages/adapters/cortico-bot-xiaoyu/src/cortico-persona.ts: XiaoYuPersona MAIN_SESSION CorticoPersonaShape XiaoYuPersonaOptions readPersonaFile personaText
+packages/adapters/cortico-bot-xiaoyu/src/dream-reflection-runner.ts: runDreamReflection ReflectionRunnerDeps ReflectionOutcome message safeLog
+packages/adapters/cortico-bot-xiaoyu/src/handoff-note.ts: estimateText renderHandoffNote handoffStamp NoteItem NoteRecord HandoffNoteOptions HandoffNote clip textOfItem stampOf lineOf
+packages/adapters/cortico-bot-xiaoyu/src/index.ts: createXiaoyuBotHub XiaoyuBotHubOptions XiaoyuBotHub
+packages/adapters/cortico-bot-xiaoyu/src/memory-config.ts: memoryConfigGroup XIAOYU_MEMORY_DEFAULTS XiaoyuMemoryConfigGroup
+packages/adapters/cortico-bot-xiaoyu/src/reflection-config.ts: reflectionConfigGroup XIAOYU_REFLECTION_DEFAULTS XiaoyuReflectionConfigGroup
+packages/adapters/cortico-bot-xiaoyu/src/session-rotation.ts: shouldRotate RotationStore ROTATE_IDLE_MS EMPTY_ROTATION RotationState RotationInput
+packages/adapters/cortico-bot-xiaoyu/src/stall-backoff.ts: stallScheduleMs stallNotice STALL_STEP_MAX STALL_MAX_MINUTES
+packages/adapters/cortico-bot-xiaoyu/src/stall-state.ts: readStallState writeStallState clearStallState STALL_STATE_FILE StallState
+packages/adapters/cortico-bot-xiaoyu/src/tick-config.ts: tickConfigGroup XIAOYU_TICK_DEFAULTS XiaoyuTickConfigGroup
+packages/adapters/cortico-bot-xiaoyu/src/tool-gate.ts: fingerprint withToolGate ToolCallGate DEFAULT_TOOL_LIMITS ExitBehavior ToolCallLimitConfig GateDecision stableStringify
+packages/adapters/cortico-bot-xiaoyu/tests/dream-reflection.test.mjs: fakeCore
+packages/adapters/cortico-bot-xiaoyu/tests/handoff-behavior.test.mjs: msg bigSnapshot makePersona
+packages/adapters/cortico-bot-xiaoyu/tests/handoff-note.test.mjs: msg call bigSnapshot
+packages/adapters/cortico-bot-xiaoyu/tests/heartbeat-noise.test.mjs: coreStub flushDeferred mkPersona waitForTick
+packages/adapters/cortico-bot-xiaoyu/tests/host-contract.test.mjs: hostCore
+packages/adapters/cortico-bot-xiaoyu/tests/host-log-shape.test.mjs: loggerCore
+packages/adapters/cortico-bot-xiaoyu/tests/rhythm-outlets.test.mjs: outlets
+packages/adapters/cortico-bot-xiaoyu/tests/stall-stoploss.test.mjs: usage
+packages/adapters/cortico-bot-xiaoyu/tests/storage-prompt-docs.test.mjs: build
+packages/adapters/cortico-bot-xiaoyu/tests/tick-accounting.test.mjs: coreStub
+packages/adapters/cortico-world-bilibili/src/cortico-world.ts: createBiliWorld CorticoWorldHost BiliWorldOptions
+packages/adapters/cortico-world-bilibili/src/index.ts: createBiliWorldAdapter BiliWorldAdapterOptions defaultHomeDir botPaths safeSecret
+packages/adapters/cortico-world-bilibili/src/legacy-identity.ts: readLegacyIdentity LegacyIdentity readJson
+packages/adapters/cortico-world-console-image/src/index.ts: createConsoleImageWorld CorticoWorldHost ConsoleImageWorldOptions inventoryFrom
+packages/adapters/cortico-world-console-image/tests/world.test.mjs: fakeHost call
+packages/adapters/cortico-world-media/src/cortico-world.ts: defaultMediaBinDir createMediaWorld CorticoWorldHost MediaWorldOptions toHostUsage
+packages/adapters/cortico-world-media/src/index.ts: createMediaWorldAdapter MediaWorldAdapterOptions defaultHomeDir
+packages/capabilities/cap-bilibili/src/client/bili-debrief.ts: fetchDebrief DebriefContext DanmakuHot CommentItem DebriefResult
+packages/capabilities/cap-bilibili/src/client/bili-inbox.ts: pullInbox InboxFeedKind FetchedInboxItem InboxSourceFail InboxIds InboxPullResult firstText plain jget pullMsgfeed pullLikes pullDm
+packages/capabilities/cap-bilibili/src/client/bili-profile.ts: fetchSubtitles fetchComments fetchThread whois dynamicRecent SubtitleLine SubtitlesResult CommentItem CommentsResult ThreadResult WhoisResult DynamicRecentResult jget headersFor
+packages/capabilities/cap-bilibili/src/client/bili-read.ts: readFetcher readHeaders parseCredentials loadCredentials liveCredentials describeCredentials saveCredentials fetchFeed searchVideos checkLogin BiliReadContext BiliCredentialKeys FeedVideoItem FeedResult SearchResult NavResult renameWithRetry readTextOrEmpty envFirst fingerprint
+packages/capabilities/cap-bilibili/src/client/bili-watch.ts: watchVideo alignVisual WatchContext WatchResult
+packages/capabilities/cap-bilibili/src/client/bili-write-extra.ts: stableDevId executeDynamic executeEditDynamic executeDmReply
+packages/capabilities/cap-bilibili/src/client/bili-write.ts: fetcher explainCode baseHeaders loadCredentials fetchVideoInfo checkLikeNotRepeated checkFavDailyCap checkFavReason checkDmMutualFollow executeLike executeFav executeComment executeDanmaku executeBiliWrite appendLocalLog UA BiliCredentials BiliWriteContext LikeLogEntry FavLogEntry WriteOutcome cookieHeader
+packages/capabilities/cap-bilibili/src/client/inbox.ts: BiliInboxAndPrefsStore EMPTY_PREF_HITS DEFAULT_WATCH_PREFS InboxKind InboxItem WatchPreferences PrefHitCounters
+packages/capabilities/cap-bilibili/src/domain/inbox-listener.ts: pollDelay BiliInboxListener DEFAULT_LISTEN InboxListenConfig ListenState PollOutcome InboxListenerDeps
+packages/capabilities/cap-bilibili/src/domain/read-quota.ts: readGuardStateDir readReadQuota READ_QUOTA_DEFAULTS ReadQuotaAccount ReadQuotaReport nextLocalMidnight
+packages/capabilities/cap-bilibili/src/domain/write-gate.ts: parseAutoWindow sha1Hex buildWriteAction WriteGate DEFAULT_PUBLISH_POLICY WriteKind WriteIntent PolicyTier BiliPublishPolicy WriteActionInput WriteAction GateVerdict PendingQueueItem WriteGateOptions
+packages/capabilities/cap-bilibili/src/index.ts: createBilibiliCapability BilibiliCapabilityConfig BilibiliReadHandlers BilibiliCapabilityOptions connectionFile readConnectionRecord writeConnectionRecord
+packages/capabilities/cap-bilibili/src/platform/api.mjs: signWbi apiGet apiState readJson writeJson cacheKey throttle bannedUntilNow setBan
+packages/capabilities/cap-bilibili/src/platform/kill.mjs: isKillOn killFile
+packages/capabilities/cap-bilibili/src/platform/paths.mjs: resolveWhaleHome isDefaultWhaleHome setHomes deployHome actionLedgerPaths dayEvidencePaths hasAutonomousCalls legacyStateDir stateDir statePath legacyAllowed noteLegacyRead stateReadPath stateExists stateReadPathFrom readStateText writeStateText credentialsPath draftsDir imagesDir HOME whaleHome configPath whalePath homePath AUTONOMY_TOOLS LEGACY_UNTIL LEGACY_DRAFTS LEGACY_IMAGES
+packages/capabilities/cap-bilibili/src/platform/plain-outbound.mjs: plainOutbound dropEmphasis dropLineMarks dropCodeAndLinks tidyWhitespace
+packages/capabilities/cap-bilibili/src/platform/traffic.mjs: riskSettings createTrafficGuard trafficGuard guardedFetch TrafficError RISK_DEFAULTS read locked blocked identity fingerprint guarded riskStateDir
+packages/capabilities/cap-bilibili/src/platform/wbi.ts: mixinFromNav wbiQuery loadMixin MIXIN_TAB
+packages/capabilities/cap-bilibili/src/webui/client.ts: inboxPanel draftsQueuePanel preferencesPanel gatePolicyPanel connectionPanel kindCn agoText waitText queueDesc tierCn describeLoosen releaseWarn refresh applyItem renderHits
+packages/capabilities/cap-bilibili/tests/auto-publish-tiers.test.mjs: mkGate
+packages/capabilities/cap-bilibili/tests/b15-autonomous-tools.test.mjs: worldWith pickRevisit
+packages/capabilities/cap-bilibili/tests/bili-connection.test.mjs: fakeBili setup
+packages/capabilities/cap-bilibili/tests/bili-profile.test.mjs: stub
+packages/capabilities/cap-bilibili/tests/bili-read.test.mjs: makeFetchStub
+packages/capabilities/cap-bilibili/tests/bili-watch.test.mjs: stubFetch
+packages/capabilities/cap-bilibili/tests/bili-write.test.mjs: makeFetchStub
+packages/capabilities/cap-bilibili/tests/feed-source-fails.test.mjs: ctxWith
+packages/capabilities/cap-bilibili/tests/inbox-listener.test.mjs: tmp stubFeed replyItem mkCap
+packages/capabilities/cap-bilibili/tests/pref-hits.test.mjs: feedFetch setup
+packages/capabilities/cap-bilibili/tests/read-quota-stale-queue.test.mjs: withGuardState
+packages/capabilities/cap-bilibili/tests/write-dm-dynamic.test.mjs: spy spy2
+packages/capabilities/cap-console-image/src/index.ts: createConsoleImageCapability ConsoleImage ConsoleImageOptions ConsoleImageConfig
+packages/capabilities/cap-console-image/tests/console-image.test.mjs: mk
+packages/capabilities/cap-history/src/history.ts: readTranscriptHistory runDate searchTranscript TranscriptBoundary TranscriptItemRecord TranscriptBoundaryRecord TranscriptRecord TranscriptPage TranscriptSearchOptions TranscriptHit TranscriptSearchPage roleOf textOfRecord excerptOf
+packages/capabilities/cap-history/src/index.ts: createHistoryCapability HistoryCapabilityOptions HistoryConfig lineOf
+packages/capabilities/cap-history/tests/history.test.mjs: mkData
+packages/capabilities/cap-journal/src/diary.ts: diaryDefaultHeader upsertDiarySection replaceDiaryDateBlock sectionStats paginateDiary diaryHeadings summarizeDiaryRange DiaryBook DiarySectionInput DiaryPageInput DiaryPageResult DiaryRangeSummary splitSections splitBlocks
+packages/capabilities/cap-journal/src/index.ts: createJournalCapability JournalCapabilityConfig JournalCapabilityOptions readTextSafe writeTextAtomic feedbackQueryOptions createFeedbackPanelMethods
+packages/capabilities/cap-journal/src/judgments-feedback.ts: normalizeTokens listJudgments appendJudgment upsertJudgmentByOwner listFeedback appendFeedback replyFeedbackByOwner pickRevisitCandidates SCOPES STANCES FEEDBACK_DEFAULT_PAGE_SIZE FEEDBACK_MAX_PAGE_SIZE JudgmentScope JudgmentStance JudgmentVerdict JudgmentItem FeedbackItem FeedbackStatusFilter FeedbackSeverityFilter ListFeedbackOptions FeedbackListResult RevisitCandidate readJsonl appendJsonl feedbackTriageCompare clampPageSize feedbackPage
+packages/capabilities/cap-journal/src/webui/client.ts: journalBoardPanel feedbackTriagePanel loadDiary loadJudgments shortTime triageButton renderEntry refresh
+packages/capabilities/cap-media-studio/src/image-prompt.ts: loadPromptLibrary listParts interpolate estimateTokens composeImagePrompt composeFromSelection PROMPT_DIR DEFAULT_SELECTION PromptLibrary PromptSelection PartKind PromptPart ComposeOptions ComposeResult readSafe negativeLine
+packages/capabilities/cap-media-studio/src/index.ts: createMediaStudioCapability MediaStudioConfig VideoDraftRecord MediaStudioCapabilityOptions promptVars sanitizeSelectionInput ffmpegAvailable readDraftRecords saveDraftRecords listDailyImages resolveImage makePortraitThumb runPreviewTts runBuildVideoDraft
+packages/capabilities/cap-media-studio/src/portrait.ts: choosePortrait alternatePortrait SCENE_LABEL PortraitScene PortraitDescriptor PortraitChoice clamp01
+packages/capabilities/cap-media-studio/src/prompt-layers.ts: readOverrides writeOverrides clearDeployOverride resolveSelection OVERRIDES_FILE Overrides ResolveInput ResolvedSelection overridesPath pickSelection
+packages/capabilities/cap-media-studio/src/prompt-presets.ts: normalizeSelection readPresets writePresets upsertPreset deletePreset importPresets exportPresets PRESETS_VERSION PRESETS_FILE PromptPreset PresetStore presetsPath normalizePreset
+packages/capabilities/cap-media-studio/src/render.ts: describeTtsStatus renderVideoSlice previewTtsAudio VIDEO_SIZE_LIMITS RenderVideoSliceInput RenderVideoSliceResult fail
+packages/capabilities/cap-media-studio/src/vendor/bgm.mjs: listBgm resolveBgm
+packages/capabilities/cap-media-studio/src/vendor/media-config.mjs: mediaConfig MEDIA_DEFAULTS
+packages/capabilities/cap-media-studio/src/vendor/mimo.mjs: defaultCandidates loadMimoKey describeMimo
+packages/capabilities/cap-media-studio/src/vendor/proc.mjs: runBin
+packages/capabilities/cap-media-studio/src/vendor/tts.mjs: readTtsCooldown ttsCooldownStatus ttsPlan describeTts mimoEndpoint synthesize TTS_COOLDOWN_FILE cooldownPath writeTtsCooldown mimoTts httpsPost edgeTts
+packages/capabilities/cap-media-studio/src/vendor/video/studio.mjs: studioConfig resolveTools probeDuration assembleBaseClip make169Base
+packages/capabilities/cap-media-studio/src/webui/client.ts: mediaStudioPanel refresh
+packages/capabilities/cap-media-studio/src/webui/prompt-preset.ts: promptPresetPanel refresh preview loadPresets
+packages/capabilities/cap-media-studio/tests/media-studio.test.mjs: realToolchainAvailable
+packages/capabilities/cap-media-studio/tests/tts-usage.test.mjs: fakeMimo withMimo
+packages/capabilities/cap-memory/src/card-store.ts: serializeMemoryCard parseMemoryCard MemoryCardStore MEMORY_TIERS MemoryTier MemoryCard
+packages/capabilities/cap-memory/src/index.ts: createMemoryCapability MEMORY_DEFAULTS MemoryCapabilityConfig MemoryCapabilityOptions
+packages/capabilities/cap-memory/src/webui/client.ts: memoryCenterPanel tierCn pct renderReview refresh drawCard factorBar renderRecall renderHist renderDiff
+packages/capabilities/cap-memory/src/workspace-git.ts: gitInstalled WorkspaceGit AUTHOR_OPERATOR AUTHOR_SELF GitAuthor CommitInfo CommitFileStat CommitStat CheckpointInfo GitStatus assertRevision assertTagName
+packages/capabilities/cap-memory/src/workspace.ts: mimeOfHandle nowIso isUtf16Le decodeText readTextFile memHandle normalizeWorkspacePath globToRegExp WorkspaceError WorkspaceBlobStore GitWorkspaceMemory MEM_SCHEME SYSTEM_TIMEZONE BLOBS_DIR LIST_DIR_CAP BlobStoreLike GitWorkspaceMemoryOptions GrepFileHit getTimezoneOffsetMinutes insideWorkspace formatSize fileFacts listDirLines walkFilesAbs dirsFirst visibleEntry
+packages/capabilities/cap-memory/tests/core-cap.test.mjs: setup
+packages/capabilities/cap-memory/tests/core-review.test.mjs: setup
+packages/capabilities/cap-memory/tests/memory-void.test.mjs: setup
+packages/capabilities/cap-memory/tests/recall-explain.test.mjs: setup
+packages/capabilities/cap-state-rhythm/src/action-ledger.ts: appendActionRecord readActionLedger ActionRecord ActionLedgerView
+packages/capabilities/cap-state-rhythm/src/cost-today.ts: readCostToday costSummary channelNotice CostToday dayKey
+packages/capabilities/cap-state-rhythm/src/dream-reflection.ts: readDreamLedger writeDreamLedger decideDreamReflection markDreamReflected dreamReflectionPrompt DREAM_SESSION_ID DREAM_REFLECTION_DEFAULTS DreamReflectionConfig DreamReflectionDecision DreamReflectionLedger
+packages/capabilities/cap-state-rhythm/src/dream-tick.ts: DreamTick DreamTickOptions
+packages/capabilities/cap-state-rhythm/src/index.ts: createStateRhythmCapability StateRhythmConfig StateRhythmCapabilityOptions loadLifeFile saveLifeFile
+packages/capabilities/cap-state-rhythm/src/life-heartbeat.ts: quietLine LifeHeartbeat DEFAULT_MIN_WAKE_GAP_MIN LifeHeartbeatOptions
+packages/capabilities/cap-state-rhythm/src/life-stages.ts: inSleepWindow effectiveMode restState reconcileLife isAsleep restRecovery decideStage applyActionRecord gapLeft DEFAULT_SLEEP_WINDOW REST_BELOW_ENERGY SLEEP_AFTER_MS RhythmMode LifeMemoryView SleepWindow
+packages/capabilities/cap-state-rhythm/src/liveness.ts: readInstanceLiveness readLiveness LivenessKind LivenessReading tailUsage
+packages/capabilities/cap-state-rhythm/src/spend-cap.ts: readSpend decideSpend DEFAULT_CAPS BudgetCaps BudgetDecision
+packages/capabilities/cap-state-rhythm/src/state-store.ts: emptyState loadState saveState applyEffects applyEvent setFieldsDirect remember rememberFirst findMemories voidMemory describeState describeStateWithTrace applyRecall recentWatch annotateFeed PRESETS WATCH_VERDICTS WATCH_VERDICT_IDS PersonaState PresetEffect WatchVerdict RememberOptions normalizeState
+packages/capabilities/cap-state-rhythm/src/webui/client.ts: tankPanel dayPanel refresh loadWords loadPortrait
+packages/capabilities/cap-state-rhythm/tests/day-panel.test.mjs: mk
+packages/capabilities/cap-state-rhythm/tests/feed-hygiene.test.mjs: feedFetch mkFeed
+packages/capabilities/cap-state-rhythm/tests/idempotent-writes.test.mjs: fresh
+packages/capabilities/cap-state-rhythm/tests/life-do.test.mjs: mk
+packages/capabilities/cap-state-rhythm/tests/life-tick.test.mjs: mk
+packages/capabilities/cap-state-rhythm/tests/liveness.test.mjs: usage lock
+packages/capabilities/cap-state-rhythm/tests/min-wake-gap.test.mjs: harness
+packages/capabilities/cap-state-rhythm/tests/mode-expiry.test.mjs: setup
+packages/capabilities/cap-state-rhythm/tests/single-energy.test.mjs: setup
+packages/capabilities/cap-vision/src/ffmpeg.ts: resolveFfmpeg FfmpegResolved ResolveOptions
+packages/capabilities/cap-vision/src/frame-pipeline.ts: tuneForDuration analyzeVideo analyzeFrames OfflineOptions FrameMark SheetOut PipelineStats AnalyzeResult kill emptyStats
+packages/capabilities/cap-vision/src/index.ts: createVisionCapability VISION_DEFAULTS visionConfigSchema VisionConfig SeeVideoInput RunRecord VisionCapabilityOptions readConfig writeConfig readRuns pushRun ffmpeg listSheetFiles makeThumb seeVideo
+packages/capabilities/cap-vision/src/subtitle-strip.ts: buildSubtitleStrip SubtitleStripOptions SubtitleStripResult runFfmpeg
+packages/capabilities/cap-vision/src/vendor/see-now/cuts.js: gridRgb rgbToHsv scorePair mcRatioScore createScorer SCAN_W SCAN_H
+packages/capabilities/cap-vision/src/vendor/see-now/layout.js: parseRegion cellSize gridPlan gridRects MIN_CELL
+packages/capabilities/cap-vision/src/vendor/see-now/pack.js: bounds rowOptions precompute solve bestPlan splitOneBin toRects DEFAULT_GROW UNIT DEFAULT_STRETCH FREE rowOptionsRaw
+packages/capabilities/cap-vision/src/vendor/see-now/pipeline.js: createPipeline DEFAULTS REF_SCORE integralNeed keep plan checkFlush flushRegion flush seqOf plan0 decide
+packages/capabilities/cap-vision/src/vendor/see-now/png.js: encodePng testCard crc32 chunk hslToRgb
+packages/capabilities/cap-vision/src/vendor/see-now/scale.js: coverInto
+packages/capabilities/cap-vision/src/vendor/see-now/sheet.js: headerHeight fillRect drawGlyphs badgeScale drawGlyphsOutlined drawBadgePlain drawPadding composePacked blit BACKGROUND PAD_FILL PAD_GLYPH BADGE_FG SEAM DIGITS DIGIT_W DIGIT_H
+packages/capabilities/cap-vision/src/vendor/see-now/tiers.js: applyStrategy createTiers LEVEL_THRESHOLDS HYSTERESIS TIER_MIN TIER_MAX STRATEGIES
+packages/capabilities/cap-vision/src/webui/client.ts: visionPanel refresh
+packages/capabilities/cap-vision/tests/capability.test.mjs: fakeVideo
+packages/capabilities/cap-vision/tests/stats-rerun.test.mjs: setup
+packages/capabilities/cap-vision/tests/subtitle-strip.test.mjs: ffmpegPath makeVideo
+packages/kernel/persona-core/src/budget.ts: emptyBudget capFor applyBudgets SOURCE_DAILY_CAP DEFAULT_DAILY_CAP BudgetLedger ClippedEffect
+packages/kernel/persona-core/src/capability.ts: validateCapabilityContract CapabilityKind JsonSchemaProperty JsonSchema StorageUnit PrefixBlock TurnContext InboundEventItem DeliveryContext CapabilityHost ToolParameterSchema ToolRegistration PanelMethodDecl CapabilityPanelDecl XiaoyuCapability CapabilityValidationResult
+packages/kernel/persona-core/src/causal-chain.ts: recordCausalEvent recordFieldChangeL0 recordEntityResponseL1 recordEmergenceL2 queryCausalEvents buildCausalTree traceCausalChain explainMoodDrop CausalTreeNode generateId
+packages/kernel/persona-core/src/conversation-assessment.ts: assessConversation ConversationType BoundaryScope ConversationAssessment decision boundaryIn ordinaryType
+packages/kernel/persona-core/src/cortico-defaults.ts: CORE_DEFAULTS
+packages/kernel/persona-core/src/decay.ts: decayAtomicFields applyHardCouplings simulateOfflineTime MAX_SETTLE_MS applyCouplingsStep
+packages/kernel/persona-core/src/effect-bus.ts: applyAndEmit isFromEffectBus runEffectBus EffectBus
+packages/kernel/persona-core/src/emotion-projection.ts: fieldDistance projectEmotion EMOTION_REFERENCES EMOTION_LABELS EmotionRef EmotionScore EmotionProfile
+packages/kernel/persona-core/src/emotion.ts: latestCauseSource readMood MoodState MoodLabel latestCause causeBoost pickPrimary median referenceFields innerFor reasonFor
+packages/kernel/persona-core/src/life-activities.ts: activityDrive pickActivities ACTIVITY_TYPES ACTIVITY_LABELS ActivityType LifeActivity scoreActivity describe
+packages/kernel/persona-core/src/memory.ts: decayMemory memorySalience calculateEncodingStrength isFlashbulbMemory recallMemory getMemoryForPrompt isMemoryArchivable isVoided voidMemories restoreMemories SUPERSEDE_WEIGHT
+packages/kernel/persona-core/src/naming.ts: setOwnerName ownerName
+packages/kernel/persona-core/src/npc-state-machine.ts: createInitialState deriveNPCState getTickInterval NPCStateName BondState NPCStateMachineState
+packages/kernel/persona-core/src/retrieval.ts: tokensOf isExpired isSuperseded validityFactor supersedeCandidates recallMemories watchedFromMemories RECALL_WEIGHTS FADED_VIVIDNESS RecallContext RecallOptions RecalledMemory RecallFactors msOf hash32 whyOf validityWhy withValidity toRecalled
+packages/kernel/persona-core/src/rhythm.ts: dayKey restRecoveryDelta decideAction actionCost nextCheckDelay MIN_GAP_MS MAX_ACTIONS_PER_DAY REST_RECOVERY_PER_HOUR ACTION_COST_ENERGY NEXT_CHECK_MIN_MS NEXT_CHECK_MAX_MS LifeMemory LifeState ActionKind ActionScores ActionDecision
+packages/kernel/persona-core/src/temporal.ts: circadianPhase season buildTemporalMeta nowSentence CircadianPhaseName SeasonName CircadianPhase TemporalMeta
+packages/kernel/persona-core/src/types.ts: clamp DEFAULT_ATOMIC_FIELDS CONFIG AtomicFields AtomicFieldsWithVersion Effect ResolvedEffect CausalEvent FieldChange MemorySource Memory
+packages/kernel/persona-core/src/tz.ts: SYSTEM_TIMEZONE
+packages/kernel/persona-core/src/voice-brief.ts: buildVoiceBrief VoiceMemory VoiceQuery VoiceBrief VoiceInput paceOf todayLines tsOf
+packages/kernel/persona-core/tests/activity-decision.test.mjs: fields
+packages/kernel/persona-core/tests/activity-owner-placeholder.test.mjs: allDescriptions
+packages/kernel/persona-core/tests/decision-distribution.test.mjs: simulateDay
+packages/kernel/persona-core/tests/retrieval.test.mjs: mem
+packages/kernel/persona-core/tests/voice-brief.test.mjs: state
+packages/shared/fs-atomic/src/atomic-write.ts: atomicWriteFile AtomicWriteOptions sleepSync
+packages/shared/webui-helpers/src/webui-helpers.ts: call actionButton askConfirm createDirtyGuard debounce sliderField textField PanelUi PanelCtx ConfirmSpec
+packages/shared/write-dedupe/src/write-dedupe.ts: contentKey WriteDeduper SeenRecord
+scripts/accept-7798.mjs: api groupA groupB groupC groupD groupE groupF groupG purgeOwnMarkers main
+scripts/ack.mjs: queueDir enqueue listPending approve release cancel DEFAULT_TTL_MS atomicWrite tokenDigest claimPath load
+scripts/action-watch.mjs: parseDur logicalDay readJson log latestAction
+scripts/audit-config-migration.mjs: flatten collectCorpus
+scripts/audit-controls.mjs: pkgDirOf allPackages walk balanced serverPanels splitArgs clientControls
+scripts/audit-legacy-refs.mjs: commentRanges lineCommentRanges resolveDirect resolveSegments
+scripts/audit-state-locations.mjs: walk callSites fmt statAny candidateNames
+scripts/bench-local-context.mjs: listModels ggufPathOf vramMiB vramUsedMiB lms unloadAll load longPrefix probeOnce main
+scripts/build-webui.mjs: loadEsbuild targets pkgDirOf
+scripts/c2-window.mjs: draftsDir validDraftToday log pidFrom kill health
+scripts/check-consumers.mjs: walk
+scripts/check-cortico-paths.mjs: walk
+scripts/check-doc-hygiene.mjs: resolveRef readPoints
+scripts/check-hashes.mjs: sha256
+scripts/check-layer-contract.mjs: allPackages crossRefs targetOf
+scripts/check-live-drift.mjs: checkPrompts checkPersonaCore readSourceCaps summarizeKeys checkDescribe bundleClosure checkBundles
+scripts/check-mjs-syntax.mjs: walk stripCommentsAndStrings
+scripts/check-script-paths.mjs: resolveImport jsRanges lineCommentRanges joinArgs
+scripts/check-state-roots.mjs: walk
+scripts/cortico-health.mjs: probeMimo probeOfm
+scripts/counterfactual.mjs: readJson readText normalize diffChars readDiary
+scripts/day-report.mjs: logicalDay readJson sha1 draftDir draftPath buildReport
+scripts/day-snapshot.mjs: logicalDay daysDir tick seed end closeFromLastTick status readJson sha1 draftDir draftPath collect ensureDay writeAtomic updateDay
+scripts/day-watchdog.mjs: log pidAlive acquireLock readJson writeAtomic markFlag lastTickAt closeDay audit autoCounterfactual autoG3bStatus once
+scripts/dm-approve.mjs: approve reject list audit recordSent
+scripts/dynamic-approve.mjs: approve approveFromPanel reject list resolveToken resolveWhy
+scripts/find-broken-relative.mjs: walk
+scripts/fix-doc-package-paths.mjs: walk
+scripts/g3b-check.mjs: actionDays draftPath hasOutwardEvidence
+scripts/goal-audit.mjs: runJson
+scripts/import-legacy-config.mjs: readJson planWrite biliDataDir note sameSet backup writeJson
+scripts/lib/host-root.mjs: hostRoot hostImport rollbackRoot HOST_ROOT_ENV ROLLBACK_ROOT_ENV fromEnvFile
+scripts/lib/kv-budget.mjs: kvBytesPerToken maxContextFor pickContext readGgufFacts ggufMetaBufferBytes
+scripts/live-code-anchor.mjs: anchorFile codeFingerprint diffKind checkAnchor
+scripts/migrate-capabilities-data.mjs: runDataMigration rollbackDataMigration
+scripts/migrate-package-layout.mjs: toOld toNew walk
+scripts/migrate-state-roots.mjs: gitSha readLedger writeLedger plan
+scripts/nightly-scheduler.mjs: nextAt loop
+scripts/observation-day.mjs: actionCount
+scripts/observation-status.mjs: actionDays draftPath hasOutwardEvidence normalize dayList
+scripts/ops-backup.mjs: sources walk collect doBackup relToTarget doRestore
+scripts/ops-day.mjs: pidState portState pendingTokens causalToday lastTickMin moodPair latestDiaryDate
+scripts/ops-log-gc.mjs: dayStartOf main
+scripts/outward-evidence.mjs: ledgers dayOf
+scripts/purge-acceptance-residue.mjs: backup purgeChain purgeJsonl purgeDiary quarantineMemoCards
+scripts/run-mjs-tests.mjs: reportTarget gitSha walk
+scripts/setup-host.mjs: git run has patches sha256Of gitApply canApply applyPatches revertPatches describe clone pull link
+scripts/start-cortico.mjs: systemCaFlags logFileFor listensOnAll
+scripts/token-anatomy.mjs: readUsage blockName splitPrefix
+scripts/verify-rollback-point.mjs: survey countByPrefix
+scripts/verify-stall-backoff.mjs: sceneStalled sceneRecovered
+scripts/wake-audit.mjs: auditSession classifyReceipt usageOf declaredTools draftPath readDraft textOf
+scripts/wordlist-hit-check.mjs: legacyTokens stripFixtureMark wordlistOf hitCheck report FIXTURE_TITLES FIXTURE_FEEDBACK
+spark-output/flow-web/day-client.design.ts: dayPanel humanizeEvent refresh
+tests/ai-share.test.mjs: assess run
+tests/context-budget-behavior.test.mjs: fakeCore makePersona
+tests/contract/approval-reason.test.mjs: pendingDraft
+tests/contract/c2-offline.test.mjs: sh
+tests/contract/comment-tier.test.mjs: homeWith
+tests/contract/day-report.test.mjs: makeHome run
+tests/contract/dm-approve.test.mjs: draft
+tests/contract/feedback-triage.test.mjs: mkfile raw said closed fixture
+tests/contract/g3b-check.test.mjs: makeHome seedDayDiary run runStart
+tests/contract/judgment-loop.test.mjs: filterWith
+tests/contract/kill-unified.test.mjs: setup t_cleanup
+tests/contract/m1e-approval.test.mjs: enqueue
+tests/contract/observation-status.test.mjs: setup run
+tests/contract/pending-queue.test.mjs: writeQueue readQueue
+tests/contract/state-home.test.mjs: walk
+tests/contract/title-clip.test.mjs: assertNoBookFragment
+tests/contract/track-a.test.mjs: attachAck
+tests/contract/voice-state-coupling.test.mjs: voice
+tests/contract/voice.test.mjs: voice
+tests/contract/whale-home.test.mjs: probe
+tests/cortico-paths.test.mjs: fixture run
+tests/cost-provider-identity.test.mjs: row
+tests/cost-today.test.mjs: write
+tests/day-close.test.mjs: writeTicks
+tests/debrief-capability.test.mjs: setup
+tests/debrief-sampling.test.mjs: setup
+tests/dm-history.test.mjs: box
+tests/dm-out-causal.test.mjs: sandbox
+tests/dom/b13d-ui-fixes.test.mjs: mountJournal mountMemory mountInbox
+tests/dom/drafts-release-carries-text.test.mjs: makeQueue mountDrafts
+tests/dom/feedback-triage-panel.test.mjs: mkItem mountTriage
+tests/dom/her-day-panel.test.mjs: snapshot mountDay statValue
+tests/dom/memory-center-edits.test.mjs: mkCard mountMemory collect
+tests/dom/memory-history-rollback.test.mjs: historyRes mountHist
+tests/dom/pref-hits-panel.test.mjs: mountPrefs
+tests/dom/recall-explain-panel.test.mjs: mountExplain
+tests/draft-rework.test.mjs: runDraft
+tests/drafts-publisher.test.mjs: fakeFetch
+tests/drill-usage-tail.test.mjs: bigLog
+tests/dynamic-recent.test.mjs: run
+tests/feed-seen.test.mjs: setup
+tests/feed-watch-chain.test.mjs: feedFetch setup toolsOf
+tests/helpers/panel-harness.mjs: settle mountPanel pendingItem makeUi FakeEl
+tests/host-root.test.mjs: fixture call
+tests/import-legacy-config.test.mjs: setup
+tests/integration.test.mjs: sandbox run
+tests/issue27.test.mjs: fixture
+tests/live-drift.test.mjs: fixture run
+tests/log-retention.test.mjs: tmpControl runGc
+tests/media-bgm.test.mjs: bgmDir
+tests/memory-conflict-chain.test.mjs: mount
+tests/memory-validity.test.mjs: mem
+tests/memory-watermark.test.mjs: mount
+tests/meta/test-registry.test.mjs: walk
+tests/observation-anchor.test.mjs: home
+tests/observation-day.test.mjs: makeHome run
+tests/ops-backup.test.mjs: setup
+tests/ops-day.test.mjs: sandbox
+tests/panel-rpc-shape.test.mjs: mount
+tests/perm-tier-cli.test.mjs: setup
+tests/perm-tier.test.mjs: resolveGoGate
+tests/prompt-preset.test.mjs: lib
+tests/read-dedupe.test.mjs: mk
+tests/repair-memory-source.test.mjs: home
+tests/scheduler-snapshot.test.mjs: mulberry32 simulate
+tests/script-paths.test.mjs: fixture run
+tests/spend-cap.test.mjs: usageDir
+tests/stall-awareness.test.mjs: mount usingUsage
+tests/supplement.test.mjs: sandbox
+tests/traffic-pause-expiry.test.mjs: statusOf
+tests/traffic.test.mjs: setup
+tests/world-adapter-wiring.test.mjs: home feedStub assertWired
+tools/commands/ai-share.mjs: push
+tools/commands/bili-watch.mjs: sceneTimes
+tools/commands/comment-await.mjs: defaultMinutes poll
+tools/commands/comment-digest.mjs: realText
+tools/commands/comment.mjs: parentAuthor wbiSign
+tools/commands/danmaku-await.mjs: decide scanRows handle listenOnce
+tools/commands/danmaku.mjs: resolveRoom
+tools/commands/dm-await.mjs: save acknowledge emit main
+tools/commands/dm.mjs: me relation relationLines
+tools/commands/dynamic.mjs: pickDynamicText wbi whoami whoamiQuiet list flat paragraphsOf asObject draftIndexByDynId runRecent
+tools/commands/fav.mjs: inferKind defaultFavId videoInfo checkRules
+tools/commands/feed.mjs: partsOf searchKeywordOf searchCached fetchPopular fetchRank fetchFollowing tokensOf
+tools/commands/feedback.mjs: listFeedback appendFeedback resolveFeedback readEntries
+tools/commands/like.mjs: videoInfo JSONOUT
+tools/commands/notify.mjs: buildWebhookBody sendWebhook assertPushUrl sendNtfy sendBark sendDesktop sendCommand
+tools/commands/quota.mjs: titleOf silence
+tools/commands/rename.mjs: currentName
+tools/commands/search.mjs: wbi
+tools/commands/subtitles.mjs: wbi
+tools/commands/video-content.mjs: wbiQuery
+tools/drafts/compose.mjs: flattenBookMarks stripBold dayBlocks clipTitle shortTitle titleMark buildText makeDraft assertVoice snippetOf composeDraft findDuplicateText VOICE_REQUIRED retreatUnclosed clip cleanTitleInner todayLead hourLead stateFlavor sentences
+tools/drafts/publishers/bilibili-dynamic.mjs: sniffImage postImageDynamic postTextDynamic loadCred kindOf dimsOf wbi caught
+tools/drafts/store.mjs: loadDraftById saveDraftFile readAllDrafts writeNewDraft audit recordDraftResult markUsed
+tools/lib/ai-share.mjs: readAI writeAI cacheComments makeSample recordAssessment decision notifyOnce AI_SUSPECT_THRESHOLD key file
+tools/lib/capture.mjs: execFileSync
+tools/lib/causal.mjs: appendCausal causalFile
+tools/lib/cli-args.mjs: translateNamed
+tools/lib/config.mjs: reloadConfig config saveConfigKey DEFAULTS
+tools/lib/cred.mjs: loadCred missingForWrite looksLikeJct explainCode writeFailText CODE_HINTS
+tools/lib/credentials/bilibili.mjs: describeBilibiliCred
+tools/lib/credentials/index.mjs: describe CREDENTIAL_PROVIDERS
+tools/lib/dm-drafts.mjs: textHash loadDrafts saveDrafts findDraft addDraft setStatus attachAck MAX_TEXT
+tools/lib/dm-history.mjs: normalizeMessage readHistory
+tools/lib/dm-send-core.mjs: relationLines sendOwnerDm stableDevId loadCtx me relation
+tools/lib/feed-feedback.mjs: learnTokens collectLearnedTokens likedEventsFromLedger favItemsFromLedger
+tools/lib/feed-quality.mjs: looksLikeJunk keepCandidate snapshotRow numOf dislikeHit JUNK_PLAY JUNK_DM
+tools/lib/feedback.mjs: newReplies
+tools/lib/ffmpeg.mjs: ffmpegPath requireFfmpeg ffmpegInfo onPath jianyingCopies
+tools/lib/go-gate.mjs: shouldGate queueGo readPending
+tools/lib/go-rebuild.mjs: rebuildApproveArgs parseArgv validateComment
+tools/lib/judgment.mjs: normalizeTokens listJudgments appendJudgment adoptJudgment rejectJudgment activeJudgments JUDGMENT_FILE SCOPES STANCES readEntries pickAllowed mergeIntoPreferences
+tools/lib/msgfeed.mjs: makeHeaders pullFeed resolveLatestReply ME OWNER
+tools/lib/night-config.mjs: readNightConfig
+tools/lib/night-plan.mjs: windowsOf occurrences historyOf isPending makePlan completePlan dayOf maxWakes inWindow
+tools/lib/nodebin.mjs: NODE_EXE NODE_ENV isRealNode
+tools/lib/offline-gap.mjs: crossesBoundary largestOfflineGap readTickTimes
+tools/lib/pending-queue.mjs: listPendingQueue argvForRelease preflight releaseOne releaseMany dropMany pendingPath readPendingStrict writePending
+tools/lib/pick-image.mjs: pickDailyImage
+tools/lib/poll-policy.mjs: pollDelay
+tools/lib/publish-policy.mjs: readPolicy inWindow capReached tierQueues POLICY_DEFAULTS
+tools/lib/quota-gate.mjs: gate record run
+tools/lib/report.mjs: notifyChannel report sendViaNotify seenRecently remember
+tools/lib/runtime.mjs: probeRuntime resolveRuntime
+tools/lib/share-policy.mjs: validateShare
+tools/lib/state-lock.mjs: withStateLock appendLocked StateLockError LOCKED_KINDS stale
+tools/lib/state-roots.mjs: currentWriter setWriter resolve assertWriter requiresLock readHitsLegacy kinds specOf stateRoot legacyStillAllowed fileNameOf
+tools/lib/watch-options.mjs: watchOptions
+tools/lib/write-refusal.mjs: isGateRefusal refusalReason noteWriteFailure attemptWrite attemptWriteCli WriteRefusedError
+tools/verify/thread.mjs: fetchAll
+tools/verify/watch-replies.mjs: snapshot
+vendor/dsh-video-studio/cover.js: makeCover attachCover pickFont esc
+vendor/dsh-video-studio/ffmpeg.js: resolveBinaries run findOnPath scanCommonLocations
+vendor/dsh-video-studio/fonts.js: resolveFontFamily resolveFontFile fontCatalogText FONT_PRESETS
+vendor/dsh-video-studio/media.js: classifyFile listMedia probe extractFrames extractFramesEvery parseRational
+vendor/dsh-video-studio/render.js: render escapeFilterPath normalizeSegments validateSegmentRanges
+vendor/dsh-video-studio/subtitles.js: animationTag buildAss writeAss layoutCues buildCardText buildOverlayText assTime anchorY escapeAss joinAssLines

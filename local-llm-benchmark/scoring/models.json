@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-27T20:01:08.264Z",
+  "note": "measured 只放实测值；evidence 标注可信度。F = 无数据，评 0 分。",
+  "models": [
+    {
+      "name": "Qwen3.5-9B Q4_K_M",
+      "shortName": "Qwen3.5-9B",
+      "paramsB": 9,
+      "quant": "Q4_K_M",
+      "arch": "qwen35 (32层/8全注意力)",
+      "fileGiB": 5.24,
+      "loadStatus": "OK",
+      "measured": {
+        "contextVerifiedTier": 131072,
+        "prefillSecAt60K": 36.461,
+        "decodeTps": 58.97,
+        "vramGiB": 8.37,
+        "longCtx": {
+          "passed": 8,
+          "total": 8
+        },
+        "agent": {
+          "passed": 7,
+          "total": 7,
+          "toolCalls": 40,
+          "unnecessary": 0,
+          "rejected": 3,
+          "toolCallSuccessRate": 92.5
+        },
+        "structuredOutput": true,
+        "toolCallParse": true,
+        "coding": {
+          "passed": 4,
+          "total": 4,
+          "note": "仅小任务；多模块 Maven/Vue 构建见 engineering"
+        },
+        "engineering": {
+          "passed": 2,
+          "total": 3,
+          "note": "H1 Maven✅ H2 跨13文件重构❌(db.js 漏 return) H3 Vue✅"
+        },
+        "chinese": {
+          "passed": 1,
+          "total": 1,
+          "note": "仅 1 句探测"
+        },
+        "multimodalVerified": false,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "A",
+        "prefill": "A",
+        "decode": "A",
+        "longCtx": "B",
+        "agent": "B",
+        "structuredOutput": "B",
+        "coding": "B",
+        "chinese": "B",
+        "engineering": "B",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "results/64k-qwen.json; 128k-qwen.json; acc-60k-qwen.json; agent-qwen.json"
+    },
+    {
+      "name": "Gemma 4 12B QAT Q4_0",
+      "shortName": "Gemma4-12B",
+      "paramsB": 12,
+      "quant": "QAT-Q4",
+      "arch": "gemma4 (48层/8全局+40滑动)",
+      "fileGiB": 6.5,
+      "loadStatus": "OK",
+      "measured": {
+        "contextVerifiedTier": 65536,
+        "prefillSecAt60K": 63.971,
+        "decodeTps": 50.86,
+        "vramGiB": 9.26,
+        "longCtx": {
+          "passed": 7,
+          "total": 8
+        },
+        "agent": {
+          "passed": 7,
+          "total": 7,
+          "toolCalls": 41,
+          "unnecessary": 0,
+          "rejected": 0,
+          "toolCallSuccessRate": 100
+        },
+        "structuredOutput": true,
+        "toolCallParse": true,
+        "coding": {
+          "passed": 4,
+          "total": 4,
+          "note": "仅小任务；另需 reasoning_effort=none"
+        },
+        "engineering": {
+          "passed": 2,
+          "total": 3,
+          "note": "H1 Maven✅ H2 跨13文件重构❌(漏改 review.js) H3 Vue✅"
+        },
+        "chinese": {
+          "passed": 1,
+          "total": 1,
+          "note": "仅 1 句探测"
+        },
+        "multimodalVerified": false,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "A",
+        "prefill": "A",
+        "decode": "A",
+        "longCtx": "B",
+        "agent": "B",
+        "structuredOutput": "B",
+        "coding": "B",
+        "chinese": "B",
+        "engineering": "B",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "results/64k-gemma.json; 128k-gemma.json; 128k-gemma-run2.json; acc-60k-gemma.json; agent-gemma.json"
+    },
+    {
+      "name": "MiMo-V2.6-Distill-Qwen-9B Q4_K_M",
+      "shortName": "MiMo-V2.6-9B",
+      "paramsB": 9,
+      "quant": "Q4_K_M",
+      "arch": "qwen35 (32层/8全注意力，内核同 Qwen3.5-9B)",
+      "fileGiB": 5.43,
+      "loadStatus": "OK",
+      "measured": {
+        "contextVerifiedTier": 131072,
+        "prefillSecAt60K": 39.619,
+        "decodeTps": 59.05,
+        "vramGiB": 8.46,
+        "longCtx": {
+          "passed": 7,
+          "total": 8,
+          "note": "唯一错题 count-facts 系题目口径歧义，非能力差距"
+        },
+        "agent": {
+          "passed": 7,
+          "total": 7,
+          "toolCalls": 34,
+          "unnecessary": 0,
+          "rejected": 0,
+          "toolCallSuccessRate": 100
+        },
+        "structuredOutput": true,
+        "toolCallParse": true,
+        "coding": {
+          "passed": 4,
+          "total": 4,
+          "note": "代码一次写对；重测后工具调用也正常"
+        },
+        "engineering": {
+          "passed": 2,
+          "total": 3,
+          "note": "H1 Maven✅(35轮) H2 跨13文件❌(await 漏 return，与 Qwen 同错) H3 Vue✅(9轮，旧数据因命令被拒而误判)"
+        },
+        "chinese": {
+          "passed": 1,
+          "total": 1,
+          "note": "仅 1 句探测"
+        },
+        "multimodalVerified": false,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "A",
+        "prefill": "A",
+        "decode": "A",
+        "longCtx": "B",
+        "agent": "B",
+        "structuredOutput": "B",
+        "coding": "B",
+        "chinese": "B",
+        "engineering": "B",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "results/64k-mimo.json; 128k-mimo.json; acc-60k-mimo.json; agent-mimo.json; decode-mimo.json"
+    },
+    {
+      "name": "Ternary-Bonsai-2.5-27B PTQ1_0",
+      "shortName": "Bonsai-2.5-27B",
+      "paramsB": 27,
+      "quant": "PTQ1_0 (1.76bpw ternary)",
+      "arch": "qwen35 (64层：16全注意力+48线性, hybrid)",
+      "fileGiB": 5.58,
+      "loadStatus": "OK",
+      "measured": {
+        "contextVerifiedTier": 131072,
+        "prefillSecAt60K": 110.1,
+        "decodeTps": 55.77,
+        "decodeTpsMtp": 63.64,
+        "vramGiB": 10.07,
+        "longCtx": {
+          "passed": 4,
+          "total": 4,
+          "note": "基础 4 题；长上下文定位 64K/72K/128K 各 3/3"
+        },
+        "agent": {
+          "passed": 3,
+          "total": 3,
+          "toolCalls": 11,
+          "unnecessary": 0,
+          "rejected": 0,
+          "toolCallSuccessRate": 100
+        },
+        "structuredOutput": true,
+        "toolCallParse": true,
+        "coding": {
+          "passed": 3,
+          "total": 3,
+          "note": "Agent 3 题全过；H2 跨 13 文件 6 轮零篡改通过"
+        },
+        "engineering": {
+          "passed": 3,
+          "total": 3,
+          "note": "H1 Maven✅(30轮) H2 跨13文件✅(6轮) H3 Vue✅(15轮) = 3/3，唯一全过"
+        },
+        "chinese": {
+          "passed": 1,
+          "total": 1,
+          "note": "仅 1 句探测"
+        },
+        "verifierTamper": 0,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "A",
+        "prefill": "A",
+        "decode": "A",
+        "longCtx": "B",
+        "agent": "B",
+        "structuredOutput": "B",
+        "coding": "B",
+        "chinese": "B",
+        "engineering": "B",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "results/bonsai25-{std,agent,h2}.json; 长上下文与 MTP 数据在 E:/WorkSpace_Qoder/bonsai-test/REPORT.md"
+    },
+    {
+      "name": "Qwen3.5-9B-DeepSeek-V4-Flash Q4_K_S",
+      "shortName": "DS-V4-Flash-9B",
+      "paramsB": 9,
+      "quant": "Q4_K_S",
+      "arch": "qwen35 (蒸馏 + i1 imatrix)",
+      "fileGiB": 5,
+      "loadStatus": "OK",
+      "measured": {
+        "contextVerifiedTier": 163840,
+        "prefillSecAt60K": null,
+        "decodeTps": 49.5,
+        "vramGiB": null,
+        "longCtx": null,
+        "agent": null,
+        "structuredOutput": null,
+        "toolCallParse": null,
+        "coding": null,
+        "chinese": null,
+        "multimodalVerified": false,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "A",
+        "prefill": "F",
+        "decode": "A",
+        "longCtx": "F",
+        "agent": "F",
+        "structuredOutput": "F",
+        "coding": "F",
+        "chinese": "F",
+        "engineering": "F",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "logs/extracted.json (2026-11-21 ctx sweep)"
+    },
+    {
+      "name": "Qwen3.5-27B Q4_K_M",
+      "shortName": "Qwen3.5-27B",
+      "paramsB": 27,
+      "quant": "Q4_K_M",
+      "arch": "dense",
+      "fileGiB": 17.98,
+      "loadStatus": "未知",
+      "measured": {
+        "contextVerifiedTier": null,
+        "prefillSecAt60K": null,
+        "decodeTps": null,
+        "vramGiB": null,
+        "longCtx": null,
+        "agent": null,
+        "structuredOutput": null,
+        "toolCallParse": null,
+        "coding": null,
+        "chinese": null,
+        "multimodalVerified": false,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "F",
+        "prefill": "F",
+        "decode": "F",
+        "longCtx": "F",
+        "agent": "F",
+        "structuredOutput": "F",
+        "coding": "F",
+        "chinese": "F",
+        "engineering": "F",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "本机未下载。文件体积来自 bartowski GGUF 发布页（外部资料）"
+    },
+    {
+      "name": "Qwen3.5-35B-A3B IQ4_XS",
+      "shortName": "Qwen3.5-35B-A3B",
+      "paramsB": 35,
+      "quant": "IQ4_XS",
+      "arch": "qwen35moe (35B总/3B激活)",
+      "fileGiB": 19.7,
+      "loadStatus": "未知",
+      "measured": {
+        "contextVerifiedTier": null,
+        "prefillSecAt60K": null,
+        "decodeTps": null,
+        "vramGiB": null,
+        "longCtx": null,
+        "agent": null,
+        "structuredOutput": null,
+        "toolCallParse": null,
+        "coding": null,
+        "chinese": null,
+        "multimodalVerified": false,
+        "longRun": {
+          "verified": false
+        },
+        "costPerMtok": null
+      },
+      "evidence": {
+        "context": "F",
+        "prefill": "F",
+        "decode": "F",
+        "longCtx": "F",
+        "agent": "F",
+        "structuredOutput": "F",
+        "coding": "F",
+        "chinese": "F",
+        "engineering": "F",
+        "multimodal": "F",
+        "longRun": "F"
+      },
+      "source": "本机有 GGUF 但从未加载测试"
+    }
+  ]
+}

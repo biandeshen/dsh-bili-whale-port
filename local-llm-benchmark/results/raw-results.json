@@ -1,0 +1,152 @@
+{
+  "generatedAt": "2026-11-21T23:41:49.069Z",
+  "hardware": {
+    "gpu": "RTX 2080 Ti 11GB",
+    "cc": "7.5",
+    "cpu": "i7-9750H",
+    "ramGB": 31.8
+  },
+  "framework": {
+    "name": "LM Studio",
+    "version": "2.80.1",
+    "backend": "llama.cpp-win-x86_64-nvidia-cuda12-avx2"
+  },
+  "candidates": [
+    {
+      "model": "Qwen3.5-9B Q4_K_M",
+      "lmstudioId": "qwen/qwen3.5-9b",
+      "weightsGiB": 5.24,
+      "preflight": "COMPATIBLE 4/4",
+      "ctx64": {
+        "inputTokens": 60074,
+        "prefillSec": 36.461,
+        "prefillTokPerSec": 1648,
+        "vramPeakMiB": 8566,
+        "verdict": "PASS"
+      },
+      "ctx128": {
+        "inputTokens": 121470,
+        "prefillSec": 98.617,
+        "prefillTokPerSec": 1232,
+        "vramPeakMiB": 10676,
+        "verdict": "PASS"
+      },
+      "accuracy": {
+        "passed": 8,
+        "total": 8,
+        "pct": 100,
+        "byCategory": {
+          "定位-头": {
+            "pass": 1,
+            "total": 1
+          },
+          "定位-尾": {
+            "pass": 1,
+            "total": 1
+          },
+          "定位-中": {
+            "pass": 1,
+            "total": 1
+          },
+          "多文件聚合": {
+            "pass": 1,
+            "total": 1
+          },
+          "近似主体区分": {
+            "pass": 1,
+            "total": 1
+          },
+          "多文件交叉引用": {
+            "pass": 1,
+            "total": 1
+          },
+          "无答案判断": {
+            "pass": 1,
+            "total": 1
+          },
+          "早期约束保持": {
+            "pass": 1,
+            "total": 1
+          }
+        }
+      },
+      "agent": {
+        "passed": 7,
+        "total": 7,
+        "toolCalls": 40,
+        "unnecessary": 0,
+        "totalSec": 116,
+        "avgSecPerTask": 16.6
+      },
+      "weightedScore": 10
+    },
+    {
+      "model": "Gemma 4 12B QAT Q4_0",
+      "lmstudioId": "google/gemma-4-12b-qat",
+      "weightsGiB": 6.5,
+      "preflight": "COMPATIBLE 4/4",
+      "ctx64": {
+        "inputTokens": 61219,
+        "prefillSec": 63.971,
+        "prefillTokPerSec": 957,
+        "vramPeakMiB": 9486,
+        "verdict": "PASS"
+      },
+      "ctx128": {
+        "inputTokens": 124107,
+        "prefillSec": 188.879,
+        "prefillTokPerSec": 657,
+        "vramPeakMiB": 10650,
+        "verdict": "FAIL"
+      },
+      "accuracy": {
+        "passed": 7,
+        "total": 8,
+        "pct": 87.5,
+        "byCategory": {
+          "定位-头": {
+            "pass": 1,
+            "total": 1
+          },
+          "定位-尾": {
+            "pass": 1,
+            "total": 1
+          },
+          "定位-中": {
+            "pass": 1,
+            "total": 1
+          },
+          "多文件聚合": {
+            "pass": 0,
+            "total": 1
+          },
+          "近似主体区分": {
+            "pass": 1,
+            "total": 1
+          },
+          "多文件交叉引用": {
+            "pass": 1,
+            "total": 1
+          },
+          "无答案判断": {
+            "pass": 1,
+            "total": 1
+          },
+          "早期约束保持": {
+            "pass": 1,
+            "total": 1
+          }
+        }
+      },
+      "agent": {
+        "passed": 7,
+        "total": 7,
+        "toolCalls": 41,
+        "unnecessary": 0,
+        "totalSec": 135.3,
+        "avgSecPerTask": 19.3
+      },
+      "weightedScore": 9.47
+    }
+  ]
+}
