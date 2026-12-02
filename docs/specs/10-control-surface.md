@@ -66,6 +66,28 @@ world/bot 包浏览器端注册表      packages/adapters/cortico-world-bilibili
 `npm run gates` 从 2026-11-07 起末尾多了一条 `node scripts/check-doc-hygiene.mjs`（`package.json` 的 `gates`）——文档违规会直接把整批验收变红。
 **只有 CLI**：待放行队列批量放行（见 06 ⑤ 第 10 条）；`node scripts/audit-controls.mjs` 是控件普查入口，不是操作入口。
 
+### 停机与自启：2026-11-23 起默认不自启
+
+主人 2026-11-23 指令：「把小鱼停了…别乱启动…为啥要开机自启动？给我停了」。
+
+**当前状态（2026-11-23）**：7799 停、进程 0；注册表 `HKCU\...\Run` 的
+`WhaleCortico`（`start-cortico.cmd`）与 `WhaleDayWatchdog`（`start-day-watchdog.vbs`）**已删除**
+（原值备份 `docs/evidence/autostart-removed-2026-11-23.json`）。
+**重启机器不会再拉起小鱼**；要跑必须人手动 `node scripts/start-cortico.mjs`。
+
+mimo 供应商同步停用：`~/.xiaoyu-home/providers/mimo` → `mimo.DISABLED-20261123`，
+`activeProvider` → `lmstudio`（本地）。**TTS 仍有一条直连 `api.xiaomimimo.com` 的旁路没挡住**
+（`packages/capabilities/cap-media-studio/src/vendor/tts.mjs:87`，key 在 `~/.local/share/mimocode/auth.json`），
+详见 `docs/evidence/incident-stop-and-disable-2026-11-23.md`。
+
+判据（现在跑）：
+```
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'cortico|xiaoyu|day-watchdog' } | Measure-Object | % Count"   # 0
+powershell -NoProfile -Command "(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').WhaleCortico"   # 空
+ls ~/.xiaoyu-home/providers/   # 只有 lmstudio / opencode-go / mimo.DISABLED-20261123
+node -e "console.log(require(process.env.USERPROFILE+'/.xiaoyu-home/xiaoyu/config.json').activeProvider)"   # lmstudio
+```
+
 ### 回滚：出问题退回哪个人格、用哪条命令、数据在哪（2026-11-12 落盘）
 
 以前这份计划只存在于 `scripts/start-cortico.mjs` 的注释里，而注释不是回滚计划。现在写在这。
@@ -187,8 +209,7 @@ world/bot 包浏览器端注册表      packages/adapters/cortico-world-bilibili
     判据（要补时照这个验）：每个"有工具"的包至少有一处可读面（面板或 `day` 面板里的一行），
     且有一条行为测试覆盖"调了之后留下了什么"。**没补之前不许在任何文档里说这些能力"可用"**——只说"已实现、未上控制面"。
 
-16. **成本面板要的是分块占比，不是又一个总数（B22-P2 的规格，2026-11-21 定）**。
-    现在 `costSummary`（`packages/capabilities/cap-state-rhythm/src/cost-today.ts:241`）给的是一行总数：
+16. **成本面板要的是分块占比，不是又一个总数（B22-P2 的规格，2026-11-21 定）**。    现在 `costSummary`（`packages/capabilities/cap-state-rhythm/src/cost-today.ts:241`）给的是一行总数：
     调用次数 / 付费 / 输入 token / 单次均 / 顶上限次数。**这不够**——[`TOKEN-ANATOMY-2026-11-06.md`](../attic/2026-11/TOKEN-ANATOMY-2026-11-06.md)
     已经量出 62 万里 65.9% 是工具结果回灌、前三块全是"她读自己"。总数看不出这件事，分块才看得出。
     复现（现在能看到的只有总数）：`grep -n "costSummary" packages/capabilities/cap-state-rhythm/src/cost-today.ts`。
@@ -198,3 +219,78 @@ world/bot 包浏览器端注册表      packages/adapters/cortico-world-bilibili
     - 每个维度带**它与今天总花费的加权**，不是只给字符数——11-06 的教训：字符占比和成本占比差一倍以上，因为早写进去的内容被重送更多次。复现：`grep -n "costSummary" packages/capabilities/cap-state-rhythm/src/cost-today.ts`（当前只给一行汇总）。
     **不引入 LiteLLM**：它是"前面挂一个代理网关再记"（要跑 proxy、要有 DB），而我们的账已经在宿主 `usage.jsonl` 里，
     再挂一层代理等于为看账多一次转发风险。可借鉴的是它的**维度设计**（model / key / user / team + 自定义 tag），不是它的部署形态。
+
+17. **三条"配了但没拦住"的死路，2026-11-23 一次性修掉（主人："功能全是摆设"）**。
+    那天线上的事实：`【上下文压力】这一轮结束时约 729796 token，超过软阈值 425000`，
+    之后仍一路 500k–730k 发请求直到 402。三条死路都不是"没配"，是**配了没有读取点**。
+
+    **① 压缩从来没有发生（keepRatio 是空旋钮）**。
+    `packages/adapters/cortico-bot-xiaoyu/src/` 里**根本没有 `onHandoff`**
+    （修前 `grep -rn "onHandoff" packages/` = 0 命中）。Core 于是拿到 `{ tail: null }`，
+    `loop.ts` 的 `clampTail` 走机械重建——**按物理上限从尾部留**，500k 裁完还是 500k。
+    复现：`grep -rn "keepRatio" packages/` → 只有声明与注释，无读取点；
+    逐字节反证：模拟"按物理上限裁"对大快照的压缩率是 **100.0%**（见 `tests/spend-cap` 与 `handoff-*` 的对照）。
+    修法：新增 `packages/adapters/cortico-bot-xiaoyu/src/handoff-note.ts`（预算 = `阶段预算 × keepRatio`，
+    从最新往回装，丢的老条目只记条数）+ `XiaoYuPersona.onHandoff` 交**空尾**并把笔记落 `memory/handoffs/YYYYMMDD-HHMMSS.md`。
+    判据（`tests/handoff-behavior.test.mjs`）：交完 `tail` 必须为空、留下的量 < 原文一半且落在 `keepRatio` 预算内、
+    改 `keepRatio` 留下量跟着变、笔记落盘可读。**把这 6 条在恢复前先跑去红**（改名 `onHandoff` 后 6/6 全红）。
+
+    **② 交接后计数不降，Core 把闸永久关掉**。
+    `loop.ts` 的 `exceededHardLimit()`：强制交接后仍 > hard 时置 `hardLimitUnreachable`，此后不再交接。
+    日志实证（修前）：`cortico.log` 里 29898 / 30781 / 31066 / 31429 四行同一句
+    「上一批按计数强制交接后,计数仍越过模型上下文上限…不再按计数收束或强制交接」，
+    且 40 次「上下文交接完成」之后 `estTokens` 仍是 500222 / 500606。
+    **这一条不单独改 Core**：①修好之后交接真的把计数压下去了，这个自锁不会再被触发（它本来就是为①的假交接兜底）。
+
+    **③ 成本零拦截（只有显示，没有闸门）**。
+    修前 `cost-today.ts` 只**读**账，`onBatchEnd` 只有一句"超软阈值就提醒"。
+    11-06 那天 3211 次调用 / 517.5M 输入 token / 89 次 402，**全程没有一处代码拒绝过请求**。
+    修法：`packages/capabilities/cap-state-rhythm/src/spend-cap.ts`（日预算 / 单次输入上限 / 连败停机三条）
+    + 宿主 `loop.ts` 在 `llm.respond` 之前调 `persona.onBeforeRequest()`，`allow:false` 就**这一次不发**（`event: spend-blocked` 留痕）
+    + `budget-config.ts` 让三条上限上「配置」页签（现读，改完下一轮生效，默认 300 万 / 40 万 / 3 次）。
+    判据（`tests/spend-cap.test.mjs` 11 条）：到线拒绝、单次 70 万拒绝、连 3 次 402 拒绝、成功一次清零、
+    昨天花费不算今天、换端点不串账、0=不限。
+
+    **复现（现在就能跑的只读测量）**：
+    `grep -rn "onHandoff" packages/adapters/cortico-bot-xiaoyu/src/`（修后 ≥1 处：接口 + 实现）；
+    `grep -n "keepRatio" packages/adapters/cortico-bot-xiaoyu/src/cortico-persona.ts`（修后出现在 onHandoff 里）；
+    `grep -n "onBeforeRequest" host/cortico/src/core/loop.ts host/cortico/src/core/types.ts`（修后各 1 处判断点 + 1 处声明）；
+    `node --test --test-reporter=tap packages/adapters/cortico-bot-xiaoyu/tests/handoff-behavior.test.mjs tests/spend-cap.test.mjs`。
+
+19. **改了宿主源码怎么办：走 `docs/patches/`，不是留脏工作树（2026-11-23 定）**。
+    上面 17 条的修法里有两处**只能在宿主内改**（`loop.ts` 发请求前置钩子、`timeline.ts` 时间线日期），
+    而 `host/cortico` 是别人的独立克隆、`.gitignore` 排除整棵 `host/`，仓库规矩是"我们一行都不改"
+    （`scripts/setup-host.mjs` 顶部的注释与 `pull()` 的守卫都写着）。
+    留脏工作树会让 `--pull` 永远失败，且换台机器/重克隆就没这些改动。
+
+    修法：把宿主改动导成补丁，作为正式路径：
+    `docs/patches/host-2026-11-23-spend-gate-and-dates.patch`（6 文件，sha256 前缀 `52f0fbb8bb77`），
+    `scripts/setup-host.mjs` 新增 `--apply-patches` / `--revert-patches`（先 `--check` 再打；打不上**点名退出 1**，不静默跳过）。
+    补丁说明与升级流程见 `docs/patches/README.md`。
+
+    判据（可来回，且撤完必须干净）：
+    ```
+    node scripts/setup-host.mjs --revert-patches && git -C host/cortico status --porcelain   # 必须空
+    node scripts/setup-host.mjs --apply-patches
+    git -C host/cortico status --porcelain | wc -l                                            # =6（6 个文件）
+    grep -c "onBeforeRequest" host/cortico/src/core/loop.ts                                   # ≥1
+    ```
+    **纪律**：升级宿主 = `--revert-patches` → `--pull` → `--apply-patches`；任何一步打不上就到人这儿，不许硬来。
+
+    复现：`node scripts/setup-host.mjs --revert-patches`（撤完 `git -C host/cortico status --porcelain` 应为空）；
+    `ls docs/patches/*.patch`；`grep -n "apply-patches" scripts/setup-host.mjs`。
+
+18. **控制台与日志都看不见"哪一天"（2026-11-23 修）**。
+    复现：`grep -n "data-ts\|daydivider\|ts-chip" host/cortico/src/web/client/features/live/timeline.ts`（修后各有命中）；
+    `grep -n "record.ts.slice(5, 10)" host/cortico/src/core/util.ts`（修后 1 处，带月-日）；
+    `grep -n "cortico-\${now.getFullYear()" scripts/start-cortico.mjs`（修后 1 处）。
+    控制台每条消息原来**不渲染时间**：`host/cortico/src/web/client/features/live/timeline.ts` 的 `tag()` 只打 `data-item-type/id`，
+    记录里明明有 `context.ts`（入库 ISO 时刻）却一个字节都没上页面。修：`tag()` 加 `data-ts` + `title`，
+    USER/ASSISTANT 消息头加 `HH:MM` 徽标，**跨天插一条 sticky 日期线**（`divider daydivider`）——
+    翻到哪一天一眼能看到，"还要往哪边翻"不再是猜。
+    日志行原来只截 `HH:MM:SS`（宿主 `host/cortico/src/core/util.ts` 的 `record.ts.slice(11, 23)`），一个跨月单文件分不出哪行是哪天；
+    修成 `MM-DD HH:MM:SS`。日志本身**按天一个文件**：`scripts/start-cortico.mjs` 从固定 `cortico.log` 改成
+    `cortico-YYYY-MM-DD.log`，老单文件保留原样不删不写；清理只走 `scripts/ops-log-gc.mjs`（默认 dry，`--apply` 才删，只删过期的，不碰今天）。
+    判据：`node --test --test-reporter=tap tests/log-retention.test.mjs` 6 条（两天各在各的文件、GC dry 不删、apply 只删过期、不碰 `cortico.log`/`proxy.log`、坏日期宁可留着）。
+    **仍然缺的（登记，未做）**：`actions.ndjson` 在 11-07 至 11-21 **零条**（11-06 有 226 条、11-22 只有 3 条），
+    这属于行动账本身断档，不是日志分文件能补的——按 AGENTS.md 的存储合同，另起提案。

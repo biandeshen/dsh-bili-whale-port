@@ -8,7 +8,7 @@
 她该长成什么，见 [VISION.md](VISION.md)；每一版的改动见 [CHANGELOG.md](CHANGELOG.md)。
 
 > **本分支是移植版（port/core-opencode-panel）**：DSH 插件那条接入线已整棵删除，**当前唯一验证过的宿主是 Cortico**（见下节）。
-> **文档从 [docs/INDEX.md](docs/INDEX.md) 进**：十份功能详设在 [docs/specs/](docs/specs/)，一份一个功能，只写"现在是怎么设计的"
+> **文档从 [docs/INDEX.md](docs/INDEX.md) 进**：十份功能详设在 [docs/specs/](docs/specs/)，一份一个功能，只写"现在是怎么设计的"；完整功能点地图见 [FEATURE-MAP.md](FEATURE-MAP.md)（191 项，工具主轴＋面板/配置/测试/证据等级）
 > 台账（不是现状）[docs/CURRENT.md](docs/CURRENT.md) · 过程案卷 [docs/attic/](docs/attic/)（只用于考古，不许作为施工依据）
 > · 起停与部署 [docs/CORTICO-RUNBOOK.md](docs/CORTICO-RUNBOOK.md) · 控制面总则 [docs/specs/10-control-surface.md](docs/specs/10-control-surface.md) · QQ 通道 [docs/QQ-SETUP.md](docs/QQ-SETUP.md)
 > · 日常界面：Cortico WebUI 的「小鱼 · 鱼缸」世界页 `http://127.0.0.1:7799/#/provider/world%3Abili-account`。**2026-11-12 起只剩这一条接入线**：DSH 插件、OpenCode daemon、独立面板（8447/8448）三棵代码树已整棵删除，不是"端口退役、目录留着"。

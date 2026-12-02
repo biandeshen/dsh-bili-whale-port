@@ -357,6 +357,23 @@ persona 想用的宿主能力，**先确认在 `host/cortico/src/core/types.ts` 
 
 ---
 
+### HOST-08 · 旋钮"配了"和"有读取点"是两件事 `critical`
+
+2026-11-22/23 线上：控制台打出 `【上下文压力】这一轮结束时约 729796 token，超过软阈值 425000`，之后继续 500k–730k 发请求直到 402 欠费。三条"功能性"缺陷，全都是**配了但没有读取点**：
+
+1. **`context.keepRatio` 在两个仓里都没有读取点**。小鱼根本没有 `Persona.onHandoff`（`grep -rn "onHandoff" packages/` = 0），Core 只拿到 `{tail:null}`，按**物理上限**从尾部重建——500k 裁完还是 500k。跨月实测压缩率 **100.0%**。40 次"上下文交接完成"日志之后 `estTokens` 仍是 500222/500606，随后 Core 判"这个上限下压不动"把闸永久关掉（`hardLimitUnreachable`）。
+2. **成本只有显示没有闸门**。`cost-today.ts` 只读账，`onBatchEnd` 只有一句"超软阈值就提醒"。11-06 那天 3211 次调用 / 517.5M 输入 token / 89 次 402，**全程零拒绝**。提醒不是闸门。
+3. **日志行不带日期、单文件不按天**。`host/cortico/src/core/util.ts` 只切 `HH:MM:SS`；整个月的日志堆在一个文件里，翻到头也分不出哪行是哪天。
+
+**规矩（写进验收）**：
+- 每个配置旋钮（`x-hot: true` 的那些）必须有一个**可 grep 到的读取点**，且必须有测试断言"改了它行为跟着变"。只声明不读 = 摆设，不算功能。
+- "提醒 / 显示 / 记录" 和 "拦截" 是三种东西，验收时说清楚是哪一种。**说拦住就要有拒绝路径**（返回 false / 抛错 / 不发请求）。
+- 日志与账必须带**日期**，且**按天落盘**；覆盖式单文件在多人/多月场景下等于丢历史。
+
+**修法**：`packages/adapters/cortico-bot-xiaoyu/src/handoff-note.ts` + `XiaoYuPersona.onHandoff`（交空尾、预算=阶段预算×keepRatio、笔记落 `memory/handoffs/`）；`packages/capabilities/cap-state-rhythm/src/spend-cap.ts` + 宿主 `loop.ts` 的 `onBeforeRequest` 前置闸（日预算/单次/连败，`allow:false` 就不发）；`start-cortico.mjs` 按天分文件 + `ops-log-gc.mjs`；`timeline.ts` 日期线与 `HH:MM` 徽标。
+
+证据：`packages/adapters/cortico-bot-xiaoyu/tests/handoff-behavior.test.mjs`（6 条，去掉 `onHandoff` 后 6/6 全红）、同目录 `handoff-note.test.mjs`（10 条）、`tests/spend-cap.test.mjs`（11 条）、`tests/log-retention.test.mjs`（6 条）；线上日志 `cortico.log` 29898/30781/31066/31429 四行自锁报错
+
 ---
 
 ## 待办：还没变成规矩的观察
