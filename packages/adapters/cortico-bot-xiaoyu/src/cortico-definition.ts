@@ -16,6 +16,7 @@ import { contextStageConfigGroup, XIAOYU_CONTEXT_DEFAULTS } from './context-conf
 import { tickConfigGroup, XIAOYU_TICK_DEFAULTS } from './tick-config.ts'
 import { memoryConfigGroup, XIAOYU_MEMORY_DEFAULTS } from './memory-config.ts'
 import { reflectionConfigGroup, XIAOYU_REFLECTION_DEFAULTS } from './reflection-config.ts'
+import { budgetConfigGroup, XIAOYU_BUDGET_DEFAULTS, readBudgetCaps } from './budget-config.ts'
 // 称呼的旧共享配置兜底（只读，不迁移不改写）。转接头之间互相认识是合法的，
 // 能力包本身仍然宿主无关。
 import { readLegacyIdentity } from '../../cortico-world-bilibili/src/legacy-identity.ts'
@@ -61,6 +62,8 @@ export function createXiaoyuBotDefinition(homeDir: string) {
       memory: { ...XIAOYU_MEMORY_DEFAULTS },
       // 睡前的反思：**默认关**（要花模型钱，主人显式打开才开）。
       reflection: { ...XIAOYU_REFLECTION_DEFAULTS },
+      // 成本硬闸：日预算 / 单次上限 / 连败停机（现读，改完下一轮生效）。
+      budget: { ...XIAOYU_BUDGET_DEFAULTS },
       // 称呼：留空 = 沿用旧共享配置的 displayName，都没有就用内核默认「鱼片」。
       identity: { ownerName: '' },
     }),
@@ -78,6 +81,8 @@ export function createXiaoyuBotDefinition(homeDir: string) {
       const memCfg = (loaded.config?.memory ?? {}) as Partial<typeof XIAOYU_MEMORY_DEFAULTS>
       // 睡前反思配置：**默认关**（要花模型钱，主人显式打开才开）。
       const refCfg = (loaded.config?.reflection ?? {}) as Partial<typeof XIAOYU_REFLECTION_DEFAULTS>
+      // 成本硬闸：日预算 / 单次上限 / 连败停机。现读，改完下一轮生效。
+      const budgetCfg = loaded.config?.budget as Record<string, unknown> | undefined
       // 称呼：现读，主人在「心跳与作息」那组改完下一句就跟着走。
       const identCfg = () => (loaded.config?.identity ?? {}) as { ownerName?: string }
       const context = () => ({
@@ -110,6 +115,8 @@ export function createXiaoyuBotDefinition(homeDir: string) {
             ? Number(refCfg.minSleepHours)
             : XIAOYU_REFLECTION_DEFAULTS.minSleepHours,
         }),
+        // 成本硬闸现读：缺键走默认（日 300 万 tok / 单次 40 万 / 连败 3 次停）。
+        budgetCaps: () => readBudgetCaps(budgetCfg),
         tickDelayMs: () => {
           const m = tickCfg?.intervalMinutes
           // 分钟粒度太粗（主人 2026-11-06 拍板不限次后，评估节拍收紧到 30–90 秒级）。
@@ -145,6 +152,7 @@ export function createXiaoyuBotDefinition(homeDir: string) {
             tickConfigGroup('xiaoyu-tick'),
             memoryConfigGroup('xiaoyu-memory'),
             reflectionConfigGroup('xiaoyu-reflection'),
+            budgetConfigGroup('xiaoyu-budget'),
           ],
           // 阶段预算与软预警线：控制台页上下文圈的分母与黄线。
           status: () => {

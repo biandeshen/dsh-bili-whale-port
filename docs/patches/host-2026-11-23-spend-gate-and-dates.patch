@@ -1,0 +1,245 @@
+diff --git a/scripts/dev-webui.ts b/scripts/dev-webui.ts
+index 0b28f02..e389bbe 100644
+--- a/scripts/dev-webui.ts
++++ b/scripts/dev-webui.ts
+@@ -201,16 +201,19 @@ seed('console.self', 'console', '[15:16] 你: 你好，我在');
+ seed('qq.message', 'qq', '[群「学习小组」 15:18] 王工(30001): 周五的资料谁整理下', { conv: G2, sender_name: '王工', user_id: 30001, message_id: 201 });
+ seed('qq.message', 'qq', '[私聊 15:19] 老王(10086): 在么，问你个事', { conv: P1, sender_name: '老王', user_id: 10086, message_id: 301 });
+ 
++// 时间戳跨两天：页面上要能看见"日期线 + HH:MM"（主人 2026-11-23 的诉求）。
++// 夹具以前一个 ts 都没有，所以日期线这条路在开发页面上永远测不到。
+ const fixtureSession: FixtureMessage[] = [
+-  { role: 'system', content: prefix },
+-  { role: 'user', content: '[system] 2 new events arrived.' },
++  { role: 'system', content: prefix, ts: '2026-11-21T23:48:00+08:00' },
++  { role: 'user', content: '[system] 2 new events arrived.', ts: '2026-11-21T23:50:00+08:00' },
+   {
+     role: 'assistant',
+     reasoning_content: '',
+     content: '',
+     tool_calls: [{ id: 'c1', type: 'function', function: { name: 'external_event_frame', arguments: '{}' } }],
++    ts: '2026-11-21T23:50:05+08:00',
+   } as FixtureMessage,
+-  { role: 'tool', tool_call_id: 'c1', content: '[2 new events]\n#3 [15:10] 阿明(20001): 在吗\n#4 [15:11] 小李(20002): 可能在忙' } as FixtureMessage,
++  { role: 'tool', tool_call_id: 'c1', content: '[2 new events]\n#3 [15:10] 阿明(20001): 在吗\n#4 [15:11] 小李(20002): 可能在忙', ts: '2026-11-21T23:50:09+08:00' } as FixtureMessage,
+   {
+     role: 'assistant',
+     reasoning_content: '就是阿明在叫我，回应一下，然后等他把事情说完。',
+@@ -218,9 +221,10 @@ const fixtureSession: FixtureMessage[] = [
+     tool_calls: [
+       { id: 'c2', type: 'function', function: { name: 'send_console', arguments: '{"text":"在的，刚看到，怎么啦"}' } },
+     ],
++    ts: '2026-11-21T23:50:20+08:00',
+   } as FixtureMessage,
+-  { role: 'tool', tool_call_id: 'c2', content: '[sent #5]' } as FixtureMessage,
+-  { role: 'assistant', content: '', reasoning_content: '' } as FixtureMessage,
++  { role: 'tool', tool_call_id: 'c2', content: '[sent #5]', ts: '2026-11-21T23:50:22+08:00' } as FixtureMessage,
++  { role: 'assistant', content: '', reasoning_content: '', ts: '2026-11-21T23:50:30+08:00' } as FixtureMessage,
+ ];
+ // 带图的控制台消息与工具回执:时间线经 /api/blob 取图
+ const devImage = (width: number, height: number, from: [number, number, number], to: [number, number, number]): Buffer => {
+@@ -239,7 +243,7 @@ const userImage = devImageRef(devImage(320, 240, [240, 180, 120], [120, 160, 240
+ const shotImage = devImageRef(devImage(480, 270, [40, 60, 90], [200, 220, 240]), 'screen.png', '屏幕截图 480×270');
+ const session = [
+   ...fixtureRecords(fixtureSession, 'dev-webui'),
+-  message('user', withBlobLines('[15:12] 阿明: 看我拍的', [userImage]), { blobs: [userImage] }),
++  message('user', withBlobLines('[15:12] 阿明: 看我拍的', [userImage]), { blobs: [userImage], ts: '2026-11-22T09:12:00+08:00' }),
+   functionCall('c-shot', 'look_screen', '{}', { responseId: 'resp-dev-shot' }),
+   functionResult('c-shot', withBlobLines('截到了', [shotImage]), { blobs: [shotImage] }),
+   ...responseTimelineFixture().session.slice(1),
+diff --git a/src/core/loop.ts b/src/core/loop.ts
+index 185a263..b633064 100644
+--- a/src/core/loop.ts
++++ b/src/core/loop.ts
+@@ -1253,6 +1253,33 @@ export class MainLoop {
+       let meters: TokenMeters | null = null;
+       const outbound = this.outboundMessages();
+       const prefixHash = prefixFingerprint(outbound);
++
++      /**
++       * 发请求前的最后一道闸（2026-11-23 加，主人："成本根本没拦住"）。
++       *
++       * Persona 决定放不放行；不放行就**这一次请求不发**，把原因收束这一批。
++       * Core 只提供一步"估算这次要发多少 token"，策略全归 Persona ——
++       * 日预算、单次上限、连败停机都是小鱼的账，不是宿主的账。
++       *
++       * 没有 `onBeforeRequest` 的 Persona 行为不变（老 bot / 测试不受影响）。
++       */
++      if (typeof this.d.persona.onBeforeRequest === 'function') {
++        let verdict: { allow: boolean; reason?: string } | null = null;
++        try {
++          const estimate = this.d.context.estimateTokens(outbound);
++          verdict = this.d.persona.onBeforeRequest({ outboundTokens: estimate, round: roundNo }) ?? null;
++        } catch (e) {
++          // 闸门自己出错不能把她的嘴永久堵上：记一条、按放行继续。
++          log.warn('onBeforeRequest 异常,本轮按放行继续', { err: e });
++        }
++        if (verdict && verdict.allow === false) {
++          log.warn('成本闸拦下这一次请求', { event: 'spend-blocked', data: { reason: verdict.reason, round: roundNo } });
++          noteRound('spend-blocked', { reason: verdict.reason });
++          this.finishTurn();
++          return;
++        }
++      }
++
+       try {
+         // role 仅用于故障分类，不写入请求体。
+         const llmStart = Date.now();
+diff --git a/src/core/types.ts b/src/core/types.ts
+index d132b60..67f18c7 100644
+--- a/src/core/types.ts
++++ b/src/core/types.ts
+@@ -1033,6 +1033,15 @@ export interface Persona {
+    * Core 在超过 hardTokens 时强制交接。
+    */
+   onBatchEnd?(): void;
++  /**
++   * 每次真正发模型请求之前调用一次；`allow: false` 时这一次请求**不发出**，本批收束。
++   *
++   * Core 只提供这一步的读数（`outboundTokens`：这次要发的输入估算），
++   * 日预算、单次上限、连续失败停机这些策略全归 Persona。
++   * 未实现时行为与以前完全一致。钩子抛错按放行处理（闸门自己坏了不该堵住她的嘴），
++   * 但会记一条 warn。
++   */
++  onBeforeRequest?(ctx: { outboundTokens: number; round: number }): { allow: boolean; reason?: string } | void;
+   /** assistant 自然结束、LLM 失败或轮数达到硬上限时调用;因回复截断而结束时带 `context`。 */
+   onTurnEnded?(context?: IncompleteTurnContext): void;
+   /** 一批处理结束且总线没有非 piggyback 的即时事件或候选时调用。 */
+diff --git a/src/core/util.ts b/src/core/util.ts
+index 5821841..cafdf3e 100644
+--- a/src/core/util.ts
++++ b/src/core/util.ts
+@@ -326,7 +326,11 @@ export class Runlog {
+       try { cb(record); } catch { /* 观察者异常不影响日志 */ }
+     }
+     if (!toStdout) return;
+-    const clock = record.ts.slice(11, 23);
++    // 行首带日期（主人 2026-11-23："日志里连日期都没有"）。
++    // 以前只取 `HH:MM:SS`，一个跨月的单文件日志从头翻到尾分不出哪行是哪天。
++    // `record.ts` 是 ISO（2026-11-22T23:49:17.293Z），取 "11-22 23:49:17"。
++    // 文件里落的是完整 JSON（含 ts），这里只影响 stdout 那一行的人读格式。
++    const clock = `${record.ts.slice(5, 10)} ${record.ts.slice(11, 19)}`;
+     const tag = record.event ? `${record.area}/${record.event}` : record.area;
+     const line = `[${clock}] ${record.level.toUpperCase().padEnd(5)} ${tag}: ${record.msg}${record.repeat ? ` (×${record.repeat + 1})` : ''}`;
+     if (record.level === 'error') console.error(line, record.err?.stack ?? record.err?.message ?? '', record.data ?? '');
+diff --git a/src/web/client/features/live/timeline.ts b/src/web/client/features/live/timeline.ts
+index 1973ade..cf0ab3e 100644
+--- a/src/web/client/features/live/timeline.ts
++++ b/src/web/client/features/live/timeline.ts
+@@ -239,9 +239,39 @@ export function createTimeline(deps: TimelineDeps): TimelineView {
+   const tag = (node: HTMLElement, entry: ContextRecord): HTMLElement => {
+     node.setAttribute('data-item-type', entry.item.type ?? 'item_reference');
+     node.setAttribute('data-item-id', entry.item.id ?? '');
++    // 日期与时刻（主人 2026-11-23："控制台里连个日期都看不到"）。
++    // 记录本身带 context.ts（入库时刻，ISO），页面上从来没有渲染过它，
++    // 于是同一天里翻上翻下分不出哪条是哪天、哪个更新。
++    const stamp = timeStampOf(entry);
++    if (stamp) {
++      node.setAttribute('data-ts', stamp.iso);
++      node.title = stamp.full;
++      node.classList.add('has-ts');
++    }
+     return node;
+   };
+ 
++  /** 单条记录的时刻；缺 ts 返回 null（旧记录没有，不编一个）。 */
++  const timeStampOf = (entry: ContextRecord): { hm: string; full: string; iso: string } | null => {
++    const ts = entry.context?.ts;
++    if (typeof ts !== 'string') return null;
++    const d = new Date(ts);
++    if (Number.isNaN(d.getTime())) return null;
++    const p = (n: number): string => String(n).padStart(2, '0');
++    const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
++    const full = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${hm}:${p(d.getSeconds())}`;
++    return { hm, full, iso: ts };
++  };
++
++  /** 消息头上的时间徽标；没有 ts 就不加。 */
++  const timeChip = (entry: ContextRecord): HTMLElement | null => {
++    const t = timeStampOf(entry);
++    if (!t) return null;
++    const chip = ui.h('span', 'meta ts-chip', t.hm);
++    chip.title = t.full;
++    return chip;
++  };
++
+   const prettyArgs = (raw: string): string => {
+     try {
+       return JSON.stringify(JSON.parse(raw || '{}'), null, 2);
+@@ -357,6 +387,8 @@ export function createTimeline(deps: TimelineDeps): TimelineView {
+     const ord = ordinal(index);
+     if (ord) head.appendChild(ord);
+     head.appendChild(ui.h('span', 'badge', 'USER'));
++    const chip = timeChip(entry);
++    if (chip) head.appendChild(chip);
+     const world = ui.h('div', 'world');
+     for (const line of partsText(item.content).split('\n')) {
+       world.appendChild(ui.h('div', live ? 'world-line slide-in' : 'world-line', line));
+@@ -507,6 +539,8 @@ export function createTimeline(deps: TimelineDeps): TimelineView {
+     head.appendChild(ui.h('span', 'badge', 'ASSISTANT'));
+     const ord = ordinal(index);
+     if (ord) head.appendChild(ord);
++    const turnChip = timeChip(entry);
++    if (turnChip) head.appendChild(turnChip);
+     head.appendChild(status);
+     head.appendChild(ui.h('span', 'grow'));
+     const rawToggle = ui.h('button', 'meta rawtoggle', S.rawItems);
+@@ -529,8 +563,31 @@ export function createTimeline(deps: TimelineDeps): TimelineView {
+   };
+ 
+   /** 只建节点。滚动留给 append 和 rebuild:读 scrollHeight 要同步排版整条时间线,重画时逐条滚动的耗时随记录数平方增长。 */
++  /** 当前已经渲染到哪一天（本地日期键）；跨天时插一条日期分隔线。 */
++  let lastDayKey: string | null = null;
++
++  /**
++   * 跨天插一条日期线。主人 2026-11-23："连个日期都看不到，往上翻是最新还是往下翻是最新？"
++   * 只在换天时插，同一天内不重复——所以它同时也是"这一天从这里开始"的锚点。
++   */
++  const dayDividerIfNeeded = (entry: ContextRecord): HTMLElement | null => {
++    const ts = entry.context?.ts;
++    if (typeof ts !== 'string') return null;
++    const d = new Date(ts);
++    if (Number.isNaN(d.getTime())) return null;
++    const p = (n: number): string => String(n).padStart(2, '0');
++    const key = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
++    if (key === lastDayKey) return null;
++    lastDayKey = key;
++    const line = ui.h('div', 'divider daydivider', key);
++    line.setAttribute('data-day', key);
++    return line;
++  };
++
+   const renderOne = (entry: ContextRecord, index: Ordinal, live: boolean): void => {
+     const item = entry.item;
++    const dayLine = dayDividerIfNeeded(entry);
++    if (dayLine) inner.appendChild(dayLine);
+     if (isAssistantSide(item)) {
+       const t = ensureTurn(entry, index, live);
+       t.entries.push(entry);
+@@ -571,6 +628,7 @@ export function createTimeline(deps: TimelineDeps): TimelineView {
+       stopTyping();
+       toolCalls.clear();
+       turn = null;
++      lastDayKey = null;
+       inner.replaceChildren();
+       if (opts?.banner) inner.appendChild(opts.banner);
+       if (opts?.note) inner.appendChild(ui.h('div', 'divider', opts.note));
+diff --git a/src/web/public/styles.css b/src/web/public/styles.css
+index 138f59c..6107017 100644
+--- a/src/web/public/styles.css
++++ b/src/web/public/styles.css
+@@ -424,6 +424,14 @@
+   .divider.sessionhead { color: color-mix(in srgb, var(--ink-dim) 70%, transparent); letter-spacing: .12em; font-size: 10.5px; }
+   .divider.sessionhead::before, .divider.sessionhead::after { border-top-color: var(--line); }
+ 
++  /* 跨天日期线：粘在滚动区顶部，翻到哪一天一眼能看到（主人 2026-11-23："连个日期都看不到"）。 */
++  .divider.daydivider { position: sticky; top: 0; z-index: 2; margin: 10px 0 6px; padding: 4px 0;
++    color: var(--ink); font-size: 11.5px; letter-spacing: .1em; font-variant-numeric: tabular-nums;
++    background: color-mix(in srgb, var(--bg, #12131a) 88%, transparent); backdrop-filter: blur(4px); font-weight: 600; }
++  .divider.daydivider::before, .divider.daydivider::after { border-top-color: var(--line-2); }
++  .ts-chip { font-variant-numeric: tabular-nums; opacity: .72; }
++  .ghead .ts-chip { margin-left: 6px; }
++
+   .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); animation: pulse 1.15s ease-in-out infinite; }
+   @keyframes pulse { 0%,100% { opacity: .3; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.15); } }
+ 

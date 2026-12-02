@@ -6,3 +6,6 @@
 vendor/** -text
 assets/bgm/*.mp3 binary
 *.cmd -text
+
+# 宿主补丁：必须按字节原样保存，否则 git apply 会在 Windows 上因 CRLF 失配
+docs/patches/*.patch -text

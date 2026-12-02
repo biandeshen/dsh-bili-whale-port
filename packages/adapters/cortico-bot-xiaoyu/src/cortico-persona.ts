@@ -26,6 +26,8 @@ import { setOwnerName } from '../../../kernel/persona-core/src/naming.ts'
 import { LifeHeartbeat, quietLine } from '../../../capabilities/cap-state-rhythm/src/life-heartbeat.ts'
 import { XIAOYU_CONTEXT_DEFAULTS, type ContextStagePolicy } from './context-config.ts'
 import { effectiveBudget } from './context-budget.ts'
+import { renderHandoffNote, handoffStamp, type NoteRecord } from './handoff-note.ts'
+import { decideSpend, type BudgetCaps } from '../../../capabilities/cap-state-rhythm/src/spend-cap.ts'
 import { DREAM_SESSION_ID, type DreamReflectionConfig } from '../../../capabilities/cap-state-rhythm/src/dream-reflection.ts'
 import { runDreamReflection } from './dream-reflection-runner.ts'
 
@@ -58,6 +60,14 @@ function personaText(homeDir: string, name: string): string | null {
 export interface CorticoPersonaShape {
   systemSegments(ctx: { now: Date; timezone: string; worlds: unknown[] }): Promise<Array<{ title: string; text: string; sourceKey?: string }>>
   onDelivery?(ctx: { now: Date; timezone: string; events: ReadonlyArray<{ type: string; source: string; text?: string; atMs?: number; meta?: Record<string, unknown> }> }): Promise<string[]>
+  /**
+   * 交接策略：把快照压成一份笔记，返回空尾。
+   *
+   * **这是 keepRatio 唯一的读取点**。不实现它，Core 只能按物理上限从尾部重建——
+   * 2026-11-23 线上就是如此：40 次「上下文交接完成」，每次之后计数仍是 500k，
+   * 于是 Core 判"这个上限下压不动"把闸永久关掉，一路 500k–730k 烧到 402。
+   */
+  onHandoff?(snapshot: ReadonlyArray<unknown>, ctx: { hardTokens: number | null }): Promise<{ tail: unknown[] | null; trim?: boolean }>
   declareSessions(): unknown[]
   ownToolNames?(): string[]
   memoryDir: string
@@ -99,6 +109,11 @@ export interface XiaoYuPersonaOptions extends XiaoyuBotHubOptions {
    */
   reflection?: () => Partial<DreamReflectionConfig>
   /**
+   * 成本硬闸（现读）。不给就用 spend-cap 的默认（日 300 万 tok / 单次 40 万 / 连败 3 次停）。
+   * 由 BotDefinition 从部署配置 `budget` 段传进来。
+   */
+  budgetCaps?: () => BudgetCaps
+  /**
    * 她怎么称呼主人（现读）。不给就沿用内核默认「鱼片」。
    *
    * 为什么要有这个口：称呼散在独白 / 禁称表 / 日记抬头 / 活动文案四处，
@@ -122,12 +137,16 @@ export class XiaoYuPersona implements CorticoPersonaShape {
   private readonly memoryConfig?: () => { residentCap?: number; activeCap?: number; archiveThreshold?: number }
   /** 睡前反思配置（现读）：默认关，每天最多一次，轮数硬上限 */
   private readonly reflectionConfig?: () => Partial<DreamReflectionConfig>
+  /** 成本硬闸配置（现读）：日预算 / 单次上限 / 连败停机。不给就用 spend-cap 的默认。 */
+  private readonly budgetCaps?: () => BudgetCaps
   /** 称呼（现读）：每次要用到她的话之前对齐一次内核，主人在面板改完下一句就跟着走 */
   private readonly ownerNameFn?: () => string
   /** 已经就上下文压力提醒过主人；交接后清零 */
   private pressureWarned = false
   /** 已经就"预算被物理窗口压低"记过一次日志；记的值变了才再记（避免每拍刷屏） */
   private budgetClampNoted = 0
+  /** 上一份交接笔记的落点（相对 memoryDir）；醒来那句话要读它 */
+  private lastHandoffFile: string | null = null
 
   constructor(opts: XiaoYuPersonaOptions) {
     this.hub = createXiaoyuBotHub({
@@ -145,6 +164,7 @@ export class XiaoYuPersona implements CorticoPersonaShape {
     this.contextPolicy = opts.context ?? ((): ContextStagePolicy => XIAOYU_CONTEXT_DEFAULTS)
     this.memoryConfig = opts.memoryConfig
     this.reflectionConfig = opts.reflection
+    this.budgetCaps = opts.budgetCaps
     this.ownerNameFn = opts.ownerName
     this.syncOwnerName()
     // blobs 走 workspace 的 mem: 句柄（与框架 Memory 同一套后端）
@@ -730,6 +750,113 @@ export class XiaoYuPersona implements CorticoPersonaShape {
       if (handed) this.pressureWarned = false
     } catch (e) {
       this.hostLog('warn', `上下文压力裁量失败（不阻断主循环）：${String((e as any)?.message ?? e)}`)
+    }
+  }
+
+  /**
+   * 交接：把上一段上下文压成一份笔记，**交回空尾**。
+   *
+   * 这里是 `context.keepRatio` 唯一的读取点，也是"压缩到底有没有发生"的唯一开关。
+   * 不实现它时 Core 走机械重建（按物理上限从尾部留），交接等于没压——
+   * 2026-11-23 那 40 次「交接完成」全是这种假交接。
+   *
+   * 交完之后 session 里只剩：system 前缀 + 一句醒来话 + 这份笔记。
+   * 笔记预算 = 阶段预算 × keepRatio（线上 500000 × 0.4 = 200000），
+   * 所以计数会真的掉到预算量级，而不是又一次贴在 500k。
+   *
+   * 笔记同时落盘到 `memory/handoffs/`：主人能在日记旁边直接读到"她交接过什么"，
+   * 而不是只能从日志里猜。
+   */
+  async onHandoff(snapshot: ReadonlyArray<unknown>, _ctx: { hardTokens: number | null }): Promise<{ tail: unknown[] | null; trim?: boolean }> {
+    const policy = this.contextPolicy()
+    // 笔记预算跟着物理窗口走：本地 160k 模型上 keepRatio 0.4 → 64k 笔记，
+    // 那反而比要压的上下文还大。取小，跟 onBatchEnd 的口径一致。
+    const budget = effectiveBudget({
+      configured: policy.maxTokens,
+      physical: _ctx?.hardTokens ?? null,
+      softRatio: policy.softRatio,
+    }).effective
+    const noteBudget = Math.max(1024, Math.floor(budget * (Number(policy.keepRatio) > 0 ? Number(policy.keepRatio) : XIAOYU_CONTEXT_DEFAULTS.keepRatio)))
+
+    let note
+    try {
+      note = renderHandoffNote(snapshot as ReadonlyArray<NoteRecord>, { budgetTokens: noteBudget, now: new Date() })
+    } catch (e) {
+      // 渲染失败不能变成"不交接"：交回空尾也比把 500k 原样留下强。
+      this.hostLog('warn', `交接笔记渲染失败，改为只清空不带笔记：${String((e as any)?.message ?? e)}`)
+      this.pressureWarned = false
+      return { tail: [] }
+    }
+
+    const stamp = handoffStamp(new Date())
+    const rel = path.join('handoffs', `${stamp}.md`)
+    try {
+      const abs = path.join(this.memoryDir, rel)
+      fs.mkdirSync(path.dirname(abs), { recursive: true })
+      fs.writeFileSync(abs, note.text, 'utf8')
+      this.lastHandoffFile = rel
+    } catch (e) {
+      this.hostLog('warn', `交接笔记落盘失败（不影响交接）：${String((e as any)?.message ?? e)}`)
+    }
+
+    this.pressureWarned = false
+    this.budgetClampNoted = 0
+    this.hostLog('info', `上下文交接：笔记 ${note.tokens} tok（预算 ${noteBudget}）· 收 ${note.kept} 条 · 丢 ${note.dropped} 条 · ${this.lastHandoffFile ?? '未落盘'}`)
+
+    // 笔记作为外部事件投递进新 session 的第一批。
+    try {
+      this.core?.injectExternal?.(note.text, 'handoff-note')
+    } catch { /* 投递失败不影响交接本身 */ }
+    return { tail: [] }
+  }
+
+  /**
+   * 发请求前的成本硬闸（2026-11-23，主人："成本根本没拦住"）。
+   *
+   * 这是**唯一一处**会因为钱而拒绝发请求的地方。以前只有 `onBatchEnd` 的"提醒"，
+   * 提醒不是闸门：11-06 那天 517.5M 输入 token 全程零拒绝。
+   *
+   * 三条判据都在 `decideSpend` 里（日预算 / 单次上限 / 连败停机），这里只负责
+   * 把读数喂进去、把拒绝留痕。拒绝时返回 `allow:false`，Core 不会再发这一次请求。
+   */
+  onBeforeRequest(ctx: { outboundTokens: number; round: number }): { allow: boolean; reason?: string } | void {
+    try {
+      const caps = this.budgetCaps?.() ?? {}
+      const provider = this.activeProviderName()
+      const d = decideSpend({
+        dataDir: path.join(this.memoryDir, 'data'),
+        requestTokens: Math.max(0, Math.floor(Number(ctx?.outboundTokens) || 0)),
+        caps,
+        provider,
+      })
+      if (!d.allow) {
+        // 拒绝要留痕：面板上"为什么她不动"必须能追到这条。
+        this.hostLog('warn', `成本闸拒绝发请求：${d.reason}`, {
+          event: 'spend-blocked',
+          usedToday: d.usedToday, dailyCap: d.dailyCap, requestTokens: d.requestTokens,
+          perRequestCap: d.perRequestCap, consecutiveFailures: d.consecutiveFailures, round: ctx?.round,
+        })
+        return { allow: false, reason: d.reason }
+      }
+      // 快到顶的那一次也留一句（放行）：撞线之前就该在日志里有前兆。
+      if (d.usedToday + d.requestTokens > d.dailyCap && d.dailyCap > 0) {
+        this.hostLog('warn', `接近日预算：${d.reason}`)
+      }
+      return { allow: true }
+    } catch (e) {
+      // 闸门自己坏了不能堵死她：记一条，按放行走（宿主侧也会兜这个异常）。
+      this.hostLog('warn', `成本闸读数失败，本轮按放行：${String((e as any)?.message ?? e)}`)
+      return { allow: true }
+    }
+  }
+
+  /** 当前端点名（readCostToday / decideSpend 按它过滤，换端点后不被上一个端点的账吓住）。 */
+  private activeProviderName(): string | undefined {
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(this.memoryDir, 'config.json'), 'utf8'))
+      return typeof j?.activeProvider === 'string' ? j.activeProvider : undefined
+    } catch {
+      return undefined
     }
   }
 
